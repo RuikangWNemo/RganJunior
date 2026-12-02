@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-03",
+  "pullRequest": "https://github.com/RuikangWNemo/RganJunior/pull/14",
+  "sourceCommit": "65b3782",
+  "mergedCommit": "2e912820c9d6b3a55a9673c61ada55429c730d44",
+  "productionDeployment": "dpl_FR4zYZgYDqVEy5dq6qknUEvBEvNV",
+  "productionUrl": "https://www.rganjunior.org",
+  "deploymentUrl": "https://rgan-junior-roots-main-expxv6ae0-rganjuniors-projects.vercel.app",
+  "rollbackDeployment": "dpl_Gf24Cd5vs81YDETDmdkhHN7ummMi",
+  "prebuilt": true,
+  "productionArtifactHashesMatched": 7,
+  "productionBrowserCombinationsPassed": 16,
+  "publicDataReads": ["program_products", "program_sessions", "field_notes", "list_published_field_note_authors"],
+  "githubMainCi": "https://github.com/RuikangWNemo/RganJunior/actions/runs/46915424679",
+  "githubMainCiResult": "success",
+  "notes": "CLI promotion by deployment ID returned a team error; explicit deployment URL and rganjuniors-projects scope succeeded. Production alias and hashes reverified. Browser checks use mobile emulation, not physical devices."
+}
