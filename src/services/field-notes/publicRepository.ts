@@ -75,7 +75,7 @@ async function mediaUrl(record: PublicNoteRecord): Promise<string> {
     const original = voiceStories.find((story) => story.slug === record.slug);
     if (original) return original.cover;
     const photos = [...String(record.content_html || '').matchAll(/<img[^>]+src="([^"\s]+)"/g)];
-    const photo = photos.find((match) => match[1].startsWith('/stories/') && !/\.gif$/i.test(match[1]));
+    const photo = photos.find((match) => (match[1].startsWith('/stories/') || match[1].startsWith('/images/activities/')) && !/\.gif$/i.test(match[1]));
     return photo?.[1] || villageIllustration;
   }
 

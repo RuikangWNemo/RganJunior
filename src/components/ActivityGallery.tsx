@@ -1,6 +1,8 @@
+import { layoutActivityPhotos } from '@/lib/activityPhotoLayout';
+import { useIsMobile } from '@/hooks/use-mobile';
 import * as Dialog from '@radix-ui/react-dialog';
 import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type KeyboardEvent } from 'react';
 import type { ActivityPhoto } from '@/content/recentActivities';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { pickLocalized, type LocalizedText } from '@/lib/brand';
@@ -17,28 +19,82 @@ function PhotoCreationNote({ text }: { text: LocalizedText }) {
   );
 }
 
-export default function ActivityGallery({ photos, label, openingPairCaption }: {
+export default function ActivityGallery({ photos, label, openingPairCaption, layout = 'pages' }: {
   photos: readonly ActivityPhoto[];
   label: string;
   openingPairCaption?: LocalizedText;
+  layout?: 'pages' | 'filmstrip';
 }) {
   const { lang, t } = useLanguage();
   const track = useRef<HTMLUListElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const [slide, setSlide] = useState(0);
   const [expanded, setExpanded] = useState<number | null>(null);
+  const filmstrip = layout === 'filmstrip';
+  const mobile = useIsMobile();
+  const [railWidth, setRailWidth] = useState(0);
+  const tiles = filmstrip && mobile ? layoutActivityPhotos(photos.map(photo => photo.width / photo.height), railWidth) : null;
+  const drag = useRef<{ id: number; x: number; scroll: number } | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const [edges, setEdges] = useState({ start: true, end: photos.length < 2 });
+
+  useEffect(() => {
+    const rail = track.current;
+    if (!filmstrip || !rail) return;
+    const measure = () => {
+      setRailWidth(rail.clientWidth);
+      setEdges({ start: rail.scrollLeft <= 1, end: rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1 });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(rail);
+    return () => observer.disconnect();
+  }, [filmstrip, photos]);
+
+  function startDrag(event: PointerEvent<HTMLUListElement>) {
+    if (!filmstrip || mobile || event.pointerType !== 'mouse' || event.button !== 0 || (event.target as HTMLElement).closest('button')) return;
+    drag.current = { id: event.pointerId, x: event.clientX, scroll: event.currentTarget.scrollLeft };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setDragging(true);
+  }
+
+  function moveDrag(event: PointerEvent<HTMLUListElement>) {
+    if (!drag.current || drag.current.id !== event.pointerId) return;
+    event.currentTarget.scrollLeft = drag.current.scroll - (event.clientX - drag.current.x);
+  }
+
+  function stopDrag(event: PointerEvent<HTMLUListElement>) {
+    if (!drag.current || drag.current.id !== event.pointerId) return;
+    drag.current = null;
+    setDragging(false);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  }
+
   const previous = t('上一张照片', 'Previous photo');
   const next = t('下一张照片', 'Next photo');
 
   function move(index: number) {
-    const target = track.current?.children.item(index) as HTMLElement | null | undefined;
-    if (!target) return;
-
+    const rail = track.current;
+    if (!rail) return;
+    const target = rail.children.item(index) as HTMLElement | null;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    track.current?.scrollTo({ left: target.offsetLeft, behavior: reducedMotion ? 'instant' : 'smooth' });
+    let left = target?.offsetLeft;
+    if (filmstrip) {
+      const offsets = Array.from(rail.children, child => (child as HTMLElement).offsetLeft);
+      left = index > slide
+        ? offsets.find(offset => offset > rail.scrollLeft + 1) ?? rail.scrollWidth
+        : offsets.reverse().find(offset => offset < rail.scrollLeft - 1) ?? 0;
+    }
+    if (left === undefined) return;
+    rail.scrollTo({ left, behavior: reducedMotion ? 'instant' : 'smooth' });
   }
 
   function updateSlide(rail: HTMLUListElement) {
+    if (filmstrip) {
+      const end = rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1;
+      setEdges({ start: rail.scrollLeft <= 1, end });
+      if (end && rail.scrollLeft > 0) { setSlide(photos.length - 1); return; }
+    }
     const closest = Array.from(rail.children).reduce(
       (nearest, child, index) => (
         Math.abs((child as HTMLElement).offsetLeft - rail.scrollLeft) <
@@ -59,7 +115,7 @@ export default function ActivityGallery({ photos, label, openingPairCaption }: {
 
   if (!photos.length) return null;
 
-  const pairedOpening = Boolean(openingPairCaption && photos.length > 1);
+  const pairedOpening = !filmstrip && Boolean(openingPairCaption && photos.length > 1);
   const openingCount = pairedOpening ? 2 : 1;
   const entries = photos.map((photo, index) => ({ photo, index }));
   const slides = [entries.slice(0, openingCount), ...entries.slice(openingCount).map((entry) => [entry])];
@@ -69,16 +125,40 @@ export default function ActivityGallery({ photos, label, openingPairCaption }: {
 
   return (
     <div role="region" aria-label={t(`${label}相册`, `${label} photo gallery`)} className="min-w-0">
+      <div className={filmstrip ? 'activity-filmstrip-frame' : undefined} data-overflow-right={filmstrip && !edges.end || undefined}>
       <ul
         ref={track}
         onScroll={(event) => updateSlide(event.currentTarget)}
         onKeyDown={(event) => onArrow(event, slide, slides.length, move)}
-        className="relative flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        onPointerDown={startDrag}
+        onPointerMove={moveDrag}
+        onPointerUp={stopDrag}
+        onPointerCancel={stopDrag}
+        onLostPointerCapture={() => { drag.current = null; setDragging(false); }}
+        data-arranged={Boolean(tiles && railWidth) || undefined}
+        style={tiles && railWidth ? { height: tiles.height } : undefined}
+        data-single={filmstrip && photos.length === 1 || undefined}
+        data-dragging={dragging || undefined}
+        className={filmstrip ? 'activity-filmstrip' : 'relative flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'}
       >
-        {slides.map((frame) => (
-          <li key={frame[0].photo.src} className={`grid aspect-[4/3] w-full shrink-0 snap-start sm:aspect-[16/10] ${frame.length > 1 ? 'grid-cols-2 gap-2 sm:gap-3' : 'grid-cols-1'}`}>
+        {slides.map((frame, frameIndex) => (
+          <li key={frame[0].photo.src} className={filmstrip ? 'activity-filmstrip__item' : `grid aspect-[4/3] w-full shrink-0 snap-start sm:aspect-[16/10] ${frame.length > 1 ? 'grid-cols-2 gap-2 sm:gap-3' : 'grid-cols-1'}`}
+            style={filmstrip ? { '--photo-ratio': frame[0].photo.width / frame[0].photo.height, ...(tiles && railWidth ? { position: 'absolute', left: tiles.placements[frameIndex].x, top: tiles.placements[frameIndex].y, width: tiles.placements[frameIndex].width, height: tiles.placements[frameIndex].height } : {}) } as CSSProperties : undefined}>
             {frame.map(({ photo, index }) => {
               const alt = pickLocalized(photo.alt, lang);
+
+              if (filmstrip) return (
+                <div key={photo.src} className="activity-filmstrip__photo">
+                  <img src={photo.src} width={photo.width} height={photo.height} alt={alt}
+                    loading="lazy" decoding="async" draggable={false}
+                    onContextMenu={photo.watermarkedPreview ? (event) => event.preventDefault() : undefined} />
+                  <button type="button" className="activity-filmstrip__zoom"
+                    aria-label={t(`放大照片：${alt}`, `Enlarge photo: ${alt}`)}
+                    onClick={(event) => { opener.current = event.currentTarget; setExpanded(index); }}>
+                    <ZoomIn className="size-5" aria-hidden="true" />
+                  </button>
+                </div>
+              );
 
               return (
                 <button
@@ -111,26 +191,27 @@ export default function ActivityGallery({ photos, label, openingPairCaption }: {
           </li>
         ))}
       </ul>
+      </div>
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-primary">
-        <p className="min-w-0 flex-1 leading-6">
+      {!filmstrip && <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-primary">
+        {!filmstrip && <p className="min-w-0 flex-1 leading-6">
           {slideCaption ? pickLocalized(slideCaption, lang) : photos.length > 1
             ? t('左右滑动，点击放大', 'Swipe to browse, select to enlarge')
             : t('点击放大', 'Select to enlarge')}
-        </p>
+        </p>}
         {slides.length > 1 && (
           <div role="group" aria-label={t('切换照片', 'Browse photos')} className="ml-auto flex shrink-0 items-center gap-2">
-            <button type="button" className={controlClass} onClick={() => move(slide - 1)} disabled={slide === 0} aria-label={pairedOpening ? t('上一页相册', 'Previous gallery page') : previous}>
+            <button type="button" className={controlClass} onClick={() => move(slide - 1)} disabled={filmstrip ? edges.start : slide === 0} aria-label={pairedOpening ? t('上一页相册', 'Previous gallery page') : previous}>
               <ChevronLeft className="size-5" aria-hidden="true" />
             </button>
-            <span aria-live="polite" className="min-w-10 text-center tabular-nums">{slide + 1} / {slides.length}</span>
-            <button type="button" className={controlClass} onClick={() => move(slide + 1)} disabled={slide === slides.length - 1} aria-label={pairedOpening ? t('下一页相册', 'Next gallery page') : next}>
+            {!filmstrip && <span aria-live="polite" className="min-w-10 text-center tabular-nums">{slide + 1} / {slides.length}</span>}
+            <button type="button" className={controlClass} onClick={() => move(slide + 1)} disabled={filmstrip ? edges.end : slide === slides.length - 1} aria-label={pairedOpening ? t('下一页相册', 'Next gallery page') : next}>
               <ChevronRight className="size-5" aria-hidden="true" />
             </button>
           </div>
         )}
-      </div>
-      {leadingPhoto?.creationNote && <PhotoCreationNote key={leadingPhoto.src} text={leadingPhoto.creationNote} />}
+      </div>}
+      {!filmstrip && leadingPhoto?.creationNote && <PhotoCreationNote key={leadingPhoto.src} text={leadingPhoto.creationNote} />}
 
       <Dialog.Root open={expanded !== null} onOpenChange={(open) => { if (!open) setExpanded(null); }}>
         <Dialog.Portal>

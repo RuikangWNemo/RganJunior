@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import BrandWordmark from '@/components/BrandWordmark';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -11,6 +12,11 @@ interface HeroCopyProps {
 
 export default function HeroCopy({ onJoin }: HeroCopyProps) {
   const { lang, t } = useLanguage();
+  const introTitle = t('从铁牛村出发的成长计划', 'A youth program rooted in Tieniu');
+  const introBody = t(
+    '一个从铁牛村长出来的青少年真实生活与公共行动计划。我们通过自然、食物、茶、运动、社群共创和可持续生活实践，陪伴青少年连接自己、他人、土地和未来。',
+    'A program rooted in Tieniu Village for young people to learn through everyday experiences and take action in their communities. Through nature, food, tea, physical activity, community co-creation, and sustainable living practices, we support young people in connecting with themselves, others, the land, and the future.',
+  );
   const brandName = pickLocalized(BRAND.name, lang);
   const subtitle = t(
     '回归自然、生活与真实世界，长出内在的力量',
@@ -41,15 +47,24 @@ export default function HeroCopy({ onJoin }: HeroCopyProps) {
         )}
       </p>
 
-      <p
-        className="home-hero-body animate-fade-in-up-apple mt-5 max-w-[21.5rem] border-l pl-4 text-sm leading-7 sm:mt-7 sm:max-w-2xl sm:pl-5 sm:text-base"
-        style={{ animationDelay: '0.16s' }}
-      >
-        {t(
-          '一个从铁牛村长出来的青少年真实生活与公共行动计划。我们通过自然、食物、茶、运动、社群共创和可持续生活实践，陪伴青少年连接自己、他人、土地和未来。',
-          "A program rooted in Tieniu Village for young people to learn through everyday experiences and take action in their communities. Through nature, food, tea, physical activity, community co-creation, and sustainable living practices, we support young people in connecting with themselves, others, the land, and the future.",
-        )}
-      </p>
+      <div className="home-hero-intro">
+        <Dialog>
+          <DialogTrigger asChild>
+            <button type="button" className="home-hero-intro__toggle">
+              <span>{introTitle}</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </button>
+          </DialogTrigger>
+          <DialogContent className="home-hero-intro-dialog w-[calc(100%-2rem)] max-w-md rounded-3xl p-7 sm:rounded-3xl"
+            overlayClassName="bg-black/35 backdrop-blur-sm" closeLabel={t('关闭介绍', 'Close introduction')}>
+            <DialogTitle className="pr-8 text-lg leading-relaxed text-primary">{introTitle}</DialogTitle>
+            <DialogDescription className="text-base leading-8 text-foreground/80">{introBody}</DialogDescription>
+          </DialogContent>
+        </Dialog>
+        <p className="home-hero-body home-hero-intro__desktop mt-5 max-w-[21.5rem] border-l pl-4 text-sm leading-7 sm:mt-7 sm:max-w-2xl sm:pl-5 sm:text-base">
+          {introBody}
+        </p>
+      </div>
 
       <div
         className="home-hero-actions animate-fade-in-up-apple mt-7 flex flex-col items-start gap-3 sm:mt-9 sm:flex-row sm:items-center sm:gap-4"
@@ -61,7 +76,7 @@ export default function HeroCopy({ onJoin }: HeroCopyProps) {
           className="home-hero-button home-hero-button--outline btn-apple cursor-target w-full sm:w-auto"
         >
           <Link to="/programs">
-            {t('了解项目', 'Explore programs')}
+            {t('了解项目', 'Explore Programs')}
           </Link>
         </Button>
 
@@ -69,7 +84,7 @@ export default function HeroCopy({ onJoin }: HeroCopyProps) {
           onClick={onJoin}
           className="home-hero-button home-hero-button--primary btn-apple cursor-target h-auto w-full whitespace-normal sm:w-auto"
         >
-          <span className="min-w-0 text-balance">{t('登记下一期意向', 'Register Interest in the Next Camp')}</span>
+          <span className="min-w-0 text-balance">{t('我要参与', 'Register Now')}</span>
           <ArrowRight className="ml-2" size={18} />
         </Button>
       </div>

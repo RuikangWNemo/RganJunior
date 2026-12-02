@@ -24,6 +24,17 @@ describe('public Field Notes repository', () => {
       .toBe(articleAuthorPortraits[slug]);
   });
 
+  it('uses an existing activity photograph as an imported story cover', async () => {
+    listPublished.mockResolvedValue([{
+      id: 11, slug: 'tea-for-teachers-chengdu-tianli', title: '给老师们泡三碗茶',
+      status: 'published', visibility: 'public',
+      content_html: '<p>茶会</p><img src="/images/activities/teachers-tea-group.webp" alt="茶会合照" />',
+    }]);
+    const notes = await fieldNotesRepository.listPublishedNotes({ language: 'zh' });
+    expect(notes.find(note => note.slug === 'tea-for-teachers-chengdu-tianli')?.cover)
+      .toBe('/images/activities/teachers-tea-group.webp');
+  });
+
   it('deduplicates the original and managed article by stable slug', () => {
     const old = { slug: 'same-story', title: { zh: 'Old', en: 'Old' } } as FieldNote;
     const managed = { slug: 'same-story', title: { zh: 'Edited', en: 'Edited' } } as FieldNote;

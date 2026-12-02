@@ -13,10 +13,10 @@ vi.mock('@/services/field-notes', () => ({
 }));
 
 describe('public article English coverage', () => {
-  it('provides a complete English counterpart for all seven public articles', async () => {
+  it('provides English counterparts when each prepared article is published', async () => {
     const { fieldNotesRepository } = await import('@/services/field-notes/publicRepository');
     const notes = await fieldNotesRepository.listPublishedNotes({ language: 'en' });
-    expect(notes).toHaveLength(7);
+    expect(notes).toHaveLength(8);
     for (const note of notes) {
       expect(note.title.en).not.toMatch(/[\u3400-\u9fff]/);
       expect(note.excerpt.en).not.toMatch(/[\u3400-\u9fff]/);
@@ -29,8 +29,8 @@ describe('public article English coverage', () => {
     }
   });
 
-  it('keeps the established English stories and both newly translated articles', () => {
+  it('keeps established English stories and the new tea gathering translation', () => {
     expect(voiceStories.every((story) => story.bodyHtml.en !== story.bodyHtml.zh)).toBe(true);
-    expect(Object.keys(articleTranslations)).toEqual(['believe-and-see-camp-review', 'chengzi-camp-letter']);
+    expect(Object.keys(articleTranslations)).toEqual(['tea-for-teachers-chengdu-tianli', 'believe-and-see-camp-review', 'chengzi-camp-letter']);
   });
 });

@@ -124,8 +124,8 @@ describe('homepage editorial refresh', () => {
       '/images/activities/nyu-shanghai-exhibition-poster.webp',
     ]);
     const nyuPages = within(cards[1]).getAllByRole('listitem');
-    expect(nyuPages.map((page) => within(page).getAllByRole('img').length)).toEqual([2, 1, 1, 1]);
-    expect(within(cards[1]).getByText('1 / 4')).toBeInTheDocument();
+    expect(nyuPages.map((page) => within(page).getAllByRole('img').length)).toEqual([1, 1, 1, 1, 1]);
+    expect(within(cards[1]).queryByText('5 张照片 · 左右滑动')).not.toBeInTheDocument();
     const johnLocke = within(cards[2]);
     expect(johnLocke.getByRole('img')).toHaveAttribute('src', '/images/activities/john-locke-2026-certificate.webp');
     expect(johnLocke.getByRole('link', { name: /查看荣誉记录与论文截图/ })).toHaveAttribute('href', '/impact/awards#john-locke-2026-commendation');
@@ -153,18 +153,21 @@ describe('homepage editorial refresh', () => {
     Array.from(rail.children).forEach((slide, index) => {
       Object.defineProperty(slide, 'offsetLeft', { value: index * 400 });
     });
+    Object.defineProperty(rail, 'clientWidth', { value: 400 });
+    Object.defineProperty(rail, 'scrollWidth', { value: 2800 });
+    fireEvent.scroll(rail);
     const scroll = vi.fn(({ left = 0 }: ScrollToOptions) => {
       rail.scrollLeft = left;
       fireEvent.scroll(rail);
     });
     Object.defineProperty(rail, 'scrollTo', { value: scroll });
 
-    const next = gallery.getByRole('button', { name: '下一张照片' });
-    expect(gallery.getByText('1 / 7')).toBeInTheDocument();
-    for (let step = 0; step < 6; step += 1) fireEvent.click(next);
+    expect(gallery.queryByRole('button', { name: '下一张照片' })).not.toBeInTheDocument();
+    expect(gallery.queryByText('7 张照片 · 左右滑动')).not.toBeInTheDocument();
+    for (let step = 0; step < 6; step += 1) fireEvent.keyDown(rail, { key: 'ArrowRight' });
     expect(scroll).toHaveBeenLastCalledWith(expect.objectContaining({ left: 2400 }));
-    expect(gallery.getByText('7 / 7')).toBeInTheDocument();
-    expect(next).toBeDisabled();
+    expect(gallery.queryByText('7 张照片 · 左右滑动')).not.toBeInTheDocument();
+    expect(rail.scrollLeft).toBe(2400);
   });
 
   it('keeps the English activity heading and camp data localized', () => {
