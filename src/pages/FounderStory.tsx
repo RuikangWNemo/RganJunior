@@ -103,8 +103,8 @@ const actionContinuations = [
   {
     title: text('继续同行', 'Keep going together'),
     body: text(
-      '营地不是终点。伙伴们按兴趣组成行动小组，把一次相遇延续到日常的观察与实践中。',
-      "Camp is a starting point. Participants form Action Groups around shared interests and build on the connections made at camp through everyday observation and practice.",
+      '营地结束后，伙伴们可以按兴趣加入日常行动计划，把一起生活的经验带回家里、学校和社区。',
+      'After camp, participants can join the Everyday Action Plan and bring what they learned from living together back to their homes, schools, and communities.',
     ),
   },
   {

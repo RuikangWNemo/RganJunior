@@ -8,6 +8,15 @@ import { pickLocalized } from "@/lib/brand";
 import { localImpactRepository } from "@/services/impact/publicRepository";
 import "@/styles/impact-editorial.css";
 
+import ActivityDocumentLink from '@/components/ActivityDocumentLink';
+import ActivityGallery from '@/components/ActivityGallery';
+import { exhibitionActivities, johnLockeAward, johnLockeAwardNotes, johnLockeAwardPhotos } from '@/content/recentActivities';
+
+const recentRecords = [
+  ...exhibitionActivities.map((activity) => ({ ...activity, kind: 'exhibition' as const })),
+  { ...johnLockeAward, photos: johnLockeAwardPhotos, kind: 'competition' as const },
+].sort((a, b) => b.startDate.localeCompare(a.startDate));
+
 const keepArchiveSelection = () => {};
 
 export default function ImpactAwards() {
@@ -27,10 +36,10 @@ export default function ImpactAwards() {
           "研究、获奖与公共表达",
           "Research, awards, and public expression",
         )}
-        title={t("获奖与成果", "Awards & Achievements")}
+        title={t("获奖与荣誉", "Awards & Honours")}
         lead={t(
-          "这里记录竞赛获奖、研究发表与论坛交流，也保留每一项成果的照片、海报和原始资料。",
-          "This archive brings together competition awards, research publications, and forum participation, with photographs, posters, and source material for each outcome.",
+          "这里记录竞赛获奖、研究发表、论坛交流与展览，也保留每一项成果的照片、海报和原始资料。",
+          "This archive brings together competition awards, research publications, forum participation, and exhibitions, with photographs, posters, and source material for each outcome.",
         )}
         image={{
           src: "/archive/elements/photos/academic-forum/s16-ctb-forum-team-booth.jpg",
@@ -51,6 +60,50 @@ export default function ImpactAwards() {
         onSelect={keepArchiveSelection}
         archive
       />
+        <section aria-labelledby="impact-exhibitions-title" className="bg-card/35 py-16 md:py-24">
+          <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <h2 id="impact-exhibitions-title" className="scroll-mt-28 font-serif text-3xl text-[#ea6a2a] md:text-4xl">
+              {t('近期荣誉与参展记录', 'Recent Honours and Exhibitions')}
+            </h2>
+            <div className="mt-9 space-y-9 md:space-y-14">
+              {recentRecords.map((activity) => (
+                <article key={activity.id} id={activity.id} className="grid scroll-mt-28 gap-6 border-t border-border pt-7 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:items-center lg:gap-16 lg:pt-10">
+                  <div className="lg:col-start-2 lg:row-start-1">
+                    <p className="mb-2 text-sm text-primary">
+                      {activity.kind === 'competition' ? t('竞赛荣誉', 'Competition honour') : t('参展记录', 'Exhibition record')}
+                    </p>
+                    <h3 className="text-balance font-serif text-3xl leading-tight text-foreground md:text-4xl">
+                      {pickLocalized(activity.title, lang)}
+                    </h3>
+                    <div className="mt-4 max-w-3xl space-y-3 text-base leading-8 text-muted-foreground">
+                      {pickLocalized(activity.summary, lang).split('\n\n').map((paragraph) => (
+                        <p key={paragraph}>{paragraph}</p>
+                      ))}
+                    </div>
+                    {activity.document && <ActivityDocumentLink document={activity.document} />}
+                    {activity.kind === 'competition' && (
+                      <div className="mt-5 space-y-3 border-t border-border pt-4 text-sm leading-7 text-muted-foreground">
+                        {johnLockeAwardNotes.map((note) => (
+                          <p key={note.zh}>{pickLocalized(note, lang)}</p>
+                        ))}
+                        <a href="https://www.johnlockeinstitute.com/prize-winners" className="inline-block font-semibold text-primary underline underline-offset-4">
+                          {t('主办方竞赛结果', 'Official competition results')}
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+                    <ActivityGallery
+                      photos={activity.photos}
+                      label={pickLocalized(activity.title, lang)}
+                      openingPairCaption={activity.openingPairCaption}
+                    />
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
       {records.isPending && (
         <div className="about-v2-shell impact-data-status" role="status">
           {t("正在读取成果记录…", "Loading achievements…")}
@@ -73,6 +126,9 @@ export default function ImpactAwards() {
           </button>
         </div>
       )}
+      <p className="about-v2-shell impact-meta">
+        {t('Agan 是阿柑少年的曾用英文名。2024 年的研究与对外交流资料沿用当时的署名。', 'Agan is the former English name of R-Gan Junior. The research and public records from 2024 retain the name used at the time.')}
+      </p>
       {records.data?.evidence.map((item) => (
         <section
           key={item.id}

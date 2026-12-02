@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LanguageProvider } from '@/contexts/LanguageContext';
@@ -39,7 +39,7 @@ describe('homepage editorial refresh', () => {
       '回归自然、生活与真实世界，',
     );
     expect(heroSubtitle?.querySelectorAll('.home-hero-subtitle__line')[1]).toHaveTextContent('长出内在的力量');
-    expect(screen.getByRole('heading', { level: 2, name: '精彩瞬间' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: '近期活动' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: '我们相信什么' })).toBeInTheDocument();
     expect(screen.queryByText('身体力行')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: '我们的项目' })).toBeInTheDocument();
@@ -77,8 +77,8 @@ describe('homepage editorial refresh', () => {
     fireEvent.click(screen.getByRole('button', { name: '查看生活共创营' }));
     expect(screen.getByRole('link', { name: '生活共创营：查看项目详情' })).toHaveAttribute('href', '/programs/life-co-creation-camp');
 
-    fireEvent.click(screen.getByRole('button', { name: '查看行动小组' }));
-    expect(screen.getByRole('link', { name: '行动小组：查看项目详情' })).toHaveAttribute('href', '/programs/action-group');
+    fireEvent.click(screen.getByRole('button', { name: '查看日常行动计划' }));
+    expect(screen.getByRole('link', { name: '日常行动计划：查看项目详情' })).toHaveAttribute('href', '/programs/action-group');
 
     fireEvent.click(screen.getByRole('button', { name: '查看青少年研究计划' }));
     expect(screen.getByRole('link', { name: '青少年研究计划：查看项目详情' })).toHaveAttribute('href', '/programs/public-projects');
@@ -86,39 +86,88 @@ describe('homepage editorial refresh', () => {
     expect(screen.getByRole('link', { name: '进入加入入口' })).toHaveAttribute('href', '/join');
   });
 
-  it('uses descriptive real-scene imagery without the former camp description', () => {
-    const { container } = renderIndex();
+  it('keeps program image loading independent of the activity gallery', () => {
+    renderIndex();
 
-    expect(screen.getByRole('img', { name: '车队沿着林间小路驶入南宝山' })).toBeInTheDocument();
-    const firstScene = screen.getByRole('img', { name: '车队沿着林间小路驶入南宝山' });
-    expect(firstScene).toHaveAttribute('loading', 'lazy');
-    expect(firstScene).toHaveAttribute('srcset', expect.stringContaining('life-camp-01-arrival-road-640.webp 640w'));
-    expect(container.querySelectorAll('.home-scene-reel__image-placeholder')).toHaveLength(7);
-    const rightPreview = screen.getByAltText('云雾环绕山林与层叠的山峦');
-    fireEvent.click(rightPreview);
-    expect(rightPreview.closest('.home-scene-reel__slide')).toHaveAttribute('data-active', 'true');
-    fireEvent.click(screen.getByRole('button', { name: '查看第 5 张照片' }));
-    expect(screen.getByRole('img', { name: '青少年在山林球场上一起打篮球' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '查看第 10 张照片' })).toBeInTheDocument();
-    expect(screen.queryByText('阿柑少年生活共创营')).not.toBeInTheDocument();
-    expect(screen.getByText('5 天 4 夜')).toBeInTheDocument();
-    expect(container.querySelector('.home-field-scene__story')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '点击照片左侧查看上一张' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '点击照片右侧查看下一张' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '上一张照片' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '下一张照片' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '查看生活体验营' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '查看生活共创营' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '查看行动小组' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '查看青少年研究计划' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '上一个项目' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '下一个项目' })).not.toBeInTheDocument();
     const activeProgramImage = screen.getByRole('img', { name: '两位青少年在铁牛村菜园里体验劳动' });
     expect(activeProgramImage).toHaveAttribute('loading', 'lazy');
     expect(activeProgramImage).toHaveAttribute('srcset', expect.stringContaining('image-004-640.webp 640w'));
+    expect(screen.queryByRole('button', { name: '上一个项目' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '下一个项目' })).not.toBeInTheDocument();
   });
 
-  it('keeps the English highlights heading localized', () => {
+  it('shows five recent activities and the John Locke certificate in chronological order', () => {
+    renderIndex();
+
+    const activities = within(screen.getByRole('region', { name: '近期活动' }));
+    const cards = activities.getAllByRole('article');
+    expect(cards.map((card) => within(card).getByRole('heading').textContent)).toEqual([
+      '成都天立国高教师公益茶会系列（Tea for Teachers）',
+      '上海纽约大学展览',
+      'John Locke 全球写作竞赛·公共政策组嘉许',
+      '山西平遥国际摄影大展',
+      '阿柑少年生活共创营',
+    ]);
+    expect(cards.map((card) => within(card).getAllByRole('img').length)).toEqual([7, 5, 1, 10, 3]);
+    expect(within(cards[0]).getByText(/12 位老师和 1 位校长参加，共 13 人/)).toBeInTheDocument();
+    expect(within(cards[0]).getAllByRole('img').map((image) => image.getAttribute('alt'))).toEqual([
+      '成都天立国高教师茶会全员合照',
+      '老师们围坐在茶桌旁',
+      'Nate 在茶桌前带领教师茶会',
+      'Nate 和老师们一起伸展身体',
+      '一位老师为自己倒茶',
+      '一位老师双手捧着茶碗',
+      '老师们捧起茶碗品茶',
+    ]);
+    expect(within(cards[1]).getAllByRole('img').slice(0, 2).map((image) => image.getAttribute('src'))).toEqual([
+      '/images/activities/nyu-shanghai-exhibition-preface.webp',
+      '/images/activities/nyu-shanghai-exhibition-poster.webp',
+    ]);
+    const nyuPages = within(cards[1]).getAllByRole('listitem');
+    expect(nyuPages.map((page) => within(page).getAllByRole('img').length)).toEqual([2, 1, 1, 1]);
+    expect(within(cards[1]).getByText('1 / 4')).toBeInTheDocument();
+    const johnLocke = within(cards[2]);
+    expect(johnLocke.getByRole('img')).toHaveAttribute('src', '/images/activities/john-locke-2026-certificate.webp');
+    expect(johnLocke.getByRole('link', { name: /查看荣誉记录与论文截图/ })).toHaveAttribute('href', '/impact/awards#john-locke-2026-commendation');
+    expect(within(cards[3]).getAllByRole('img').at(-1)).toHaveAttribute('src', '/images/activities/pingyao-participant-poster.webp');
+    expect(within(cards[3]).getByText(/应策展人周煜嵋老师邀请，阿柑少年 Nathaniel Shi、戴钺（豹猫）/)).toBeInTheDocument();
+    expect(within(cards[3]).getByText(/阿柑宝贝叶已臻/)).toBeInTheDocument();
+    expect(within(cards[3]).getByText(/^没有限定题材，孩子们用自己的眼睛/)).toBeInTheDocument();
+    expect(activities.getByRole('img', { name: '生活共创营的青少年与家庭在收官时合影' })).toBeInTheDocument();
+    expect(activities.getByText(/11 个孩子、10 个家庭/)).toBeInTheDocument();
+    expect(activities.getByRole('link', { name: '阅读双语展文《学会扎根》（PDF）' })).toHaveAttribute(
+      'href',
+      '/images/activities/nate-learning-to-be-rooted.pdf',
+    );
+    expect(activities.getByRole('link', { name: /成都天立国高教师公益茶会/ })).toHaveAttribute(
+      'href',
+      '/programs/action-group#tea-life',
+    );
+  });
+
+  it('opens on the tea group photo and can browse all seven images', () => {
+    renderIndex();
+
+    const gallery = within(screen.getByRole('region', { name: /成都天立国高教师公益茶会系列.*相册/ }));
+    const rail = gallery.getByRole('list');
+    Array.from(rail.children).forEach((slide, index) => {
+      Object.defineProperty(slide, 'offsetLeft', { value: index * 400 });
+    });
+    const scroll = vi.fn(({ left = 0 }: ScrollToOptions) => {
+      rail.scrollLeft = left;
+      fireEvent.scroll(rail);
+    });
+    Object.defineProperty(rail, 'scrollTo', { value: scroll });
+
+    const next = gallery.getByRole('button', { name: '下一张照片' });
+    expect(gallery.getByText('1 / 7')).toBeInTheDocument();
+    for (let step = 0; step < 6; step += 1) fireEvent.click(next);
+    expect(scroll).toHaveBeenLastCalledWith(expect.objectContaining({ left: 2400 }));
+    expect(gallery.getByText('7 / 7')).toBeInTheDocument();
+    expect(next).toBeDisabled();
+  });
+
+  it('keeps the English activity heading and camp data localized', () => {
     window.localStorage.setItem('rgan-lang', 'en');
     const { container } = renderIndex();
 
@@ -133,7 +182,7 @@ describe('homepage editorial refresh', () => {
     expect(heroSubtitle).toHaveAttribute('aria-label', approvedSubtitle);
 
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Recent Highlights' }),
+      screen.getByRole('heading', { level: 2, name: 'Recent Activities' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'What we believe' })).toBeInTheDocument();
     expect(screen.queryByText('Learning by living')).not.toBeInTheDocument();
@@ -144,7 +193,7 @@ describe('homepage editorial refresh', () => {
       name: "What began as one young person's growth has gradually become collective actions.",
     });
     expect(founderHeading.querySelectorAll('.home-founder-story__title-line')).toHaveLength(2);
-    expect(container.querySelector('.home-field-scene__headline')).toHaveClass('home-field-scene__headline--en');
-    expect(container.querySelector('.home-field-scene__story')).not.toBeInTheDocument();
+    expect(screen.getByText(/eleven young people from ten families/)).toBeInTheDocument();
+    expect(screen.getByText(/At the invitation of curator Zhou Yumei/)).toHaveTextContent('Nathaniel Shi and Dai Yue (Baomao)');
   });
 });

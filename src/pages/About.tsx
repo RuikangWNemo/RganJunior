@@ -364,8 +364,8 @@ export default function About() {
                 eyebrow={t('发起人、共创伙伴、营地伙伴与守护团', 'Founder, Co-creators, Camp Participants and Guardian Circle')}
                 title={t('我们的团队', 'Our Team')}
                 intro={t(
-                  '阿柑少年由 Nate 发起，在麦昆塔社区的支持下，和一群来自不同城市、拥有不同兴趣的青少年伙伴共同生长。我们希望青少年不只是活动的参与者，也能在真实项目中学习设计、组织、记录、表达和行动。',
-                  "Founded by Nate with support from Mykunda Community, R-Gan Junior develops together with young people from different cities and with different interests. We hope young people will do more than take part in activities: through real projects, they can learn to design, organize, document, express ideas, and take action.",
+                  '阿柑少年由 Nate 发起，在麦昆塔社区的支持下，和一群来自不同城市、拥有不同兴趣的青少年伙伴共同生长。我们希望青少年不只是活动的参与者，也能在真实项目中学习设计、组织、记录、表达和行动。2024 年的研究和对外交流曾使用英文名 Agan。',
+                  "Founded by Nate with support from Mykunda Community, R-Gan Junior develops together with young people from different cities and with different interests. We hope young people will do more than take part in activities: through real projects, they can learn to design, organize, document, express ideas, and take action. The project used the English name Agan in its 2024 research and public communications.",
                 )}
               />
 

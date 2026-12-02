@@ -55,7 +55,7 @@ const fieldNotesSubItems = [
 
 const impactSubItems = [
   { path: '/impact', zh: '影响与记录', en: 'Impact & Records' },
-  { path: '/impact/awards', zh: '获奖与成果', en: "Awards & Achievements" },
+  { path: '/impact/awards', zh: '获奖与荣誉', en: "Awards & Honours" },
 ];
 
 const MOBILE_NAVIGATION_DELAY_MS = 160;

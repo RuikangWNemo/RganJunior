@@ -39,7 +39,7 @@ describe('Actions', () => {
 
     expect(screen.getByRole('heading', { level: 2, name: '阿柑少年生活体验营' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: '阿柑少年生活共创营' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: '阿柑少年行动小组' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: '阿柑少年日常行动计划' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: '青少年研究计划' })).toBeInTheDocument();
 
     const detailLinks = screen.getAllByRole('link', { name: /查看项目详情/ });
@@ -61,7 +61,7 @@ describe('Actions', () => {
       '/programs#life-experience-camp',
     );
     expect(within(nav).getByRole('link', { name: '生活共创营' })).toBeInTheDocument();
-    expect(within(nav).getByRole('link', { name: '行动小组' })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: '日常行动计划' })).toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: '青少年研究计划' })).toBeInTheDocument();
     expect(screen.queryByText('当前状态')).not.toBeInTheDocument();
     expect(screen.getByText('2 天 1 夜')).toBeInTheDocument();

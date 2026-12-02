@@ -100,7 +100,7 @@ const joinWays: JoinWay[] = [
   },
   {
     index: '03',
-    title: { zh: '阿柑少年行动小组', en: 'R-Gan Junior Action Group' },
+    title: { zh: '阿柑少年日常行动计划', en: 'R-Gan Junior Everyday Action Plan' },
     status: { zh: '持续开放', en: 'Ongoing' },
     fit: { zh: '适合参加过活动、希望继续连接的孩子', en: 'For young people who want to stay connected after an activity' },
     description: {
@@ -141,8 +141,8 @@ const joinSteps: JoinStep[] = [
     index: '03',
     title: { zh: '申请持续项目', en: 'Apply for an ongoing project' },
     description: {
-      zh: '如果孩子已经参加过活动，或对行动小组、研究项目有兴趣，可以申请进一步加入。',
-      en: 'Young people who have joined before, or who are interested in the action group or research projects, can apply to continue.',
+      zh: '如果孩子已经参加过活动，或对日常行动计划、研究项目有兴趣，可以申请进一步加入。',
+      en: 'Young people who have joined before, or who are interested in the Everyday Action Plan or research projects, can apply to continue.',
     },
   },
   {
@@ -166,8 +166,8 @@ const faqs: JoinFaq[] = [
   {
     question: { zh: '有些项目可以随时加入吗？', en: 'Can some projects be joined at any time?' },
     answer: {
-      zh: '行动小组、线上茶会、主题分享和部分研究项目会持续开展，适合的孩子可以申请加入。',
-      en: 'Action groups, online tea gatherings, thematic sessions, and selected research projects run continuously. Young people who are a good fit may apply.',
+      zh: '日常行动计划、线上茶会、主题分享和部分研究项目会持续开展，适合的孩子可以申请加入。',
+      en: 'The Everyday Action Plan, online tea gatherings, thematic sessions, and selected research projects run continuously. Young people who are a good fit may apply.',
     },
   },
   {

@@ -60,8 +60,8 @@ export default function LifeCoCreationCampDetails() {
         </div>
         <p className="text-pretty">
           {t(
-            '每期会根据场域与路线制定人员照护、住宿管理、医疗支持、保险和紧急联系方案，并完整公布费用与家庭参与方式。营地结束后，伙伴可以选择进入行动小组或下一次共创，不需要完成固定路径。',
-            "Each camp develops plans for staffing and participant care, accommodation management, medical support, insurance, and emergency contacts based on the location and route. Fees and family participation arrangements are published in full. After camp, participants can choose an Action Group or another co-creation activity without having to follow a fixed pathway.",
+            '每期会根据场域与路线制定人员照护、住宿管理、医疗支持、保险和紧急联系方案，并完整公布费用与家庭参与方式。营地结束后，伙伴可以选择加入日常行动计划或下一次共创，不需要完成固定路径。',
+            "Each camp develops plans for staffing and participant care, accommodation management, medical support, insurance, and emergency contacts based on the location and route. Fees and family participation arrangements are published in full. After camp, participants can join the Everyday Action Plan or another co-creation activity without having to follow a fixed pathway.",
           )}
         </p>
       </section>

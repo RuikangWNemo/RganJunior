@@ -364,7 +364,7 @@ export default function Impact() {
               "研究、获奖与公共表达",
               "Research, awards, and public expression",
             )}
-            title={t("获奖与成果", "Awards & Achievements")}
+            title={t("获奖与荣誉", "Awards & Honours")}
             id="public-records-title"
             intro={t(
               "把现场的观察，带向更广阔的公共讨论。奖项、研究发表与论坛交流各自保留背景和来源。",
@@ -404,7 +404,7 @@ export default function Impact() {
             to="/impact/awards"
             className="impact-text-link impact-section-link"
           >
-            {t("查看完整获奖与成果", "View all awards and achievements")}
+            {t("查看完整获奖与荣誉", "View all awards and honours")}
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>

@@ -129,10 +129,10 @@ export const homePrograms: HomeProgram[] = [
     },
   },
   {
-    title: text('行动小组', 'Action Group'),
+    title: text('日常行动计划', 'Everyday Action Plan'),
     body: text(
-      '营后持续跟进与陪伴，支持青少年把兴趣和感受延续到城市日常生活中。',
-      "Ongoing support after camp helps young people carry their interests and experiences into everyday city life.",
+      '把营地里的相遇延续到日常，在家庭、学校和社区开展茶生活与其他持续行动。',
+      'Carry camp connections into daily life through tea and other shared practices at home, at school, and in the community.',
     ),
     href: '/programs/action-group',
     image: {
@@ -141,7 +141,7 @@ export const homePrograms: HomeProgram[] = [
       sizes: '(max-width: 767px) calc(100vw - 4rem), 56vw',
       width: 5346,
       height: 3564,
-      alt: text('行动小组伙伴们带着竹篮走在山林道路上', 'Action Group participants walking along a mountain road with bamboo baskets'),
+      alt: text('阿柑少年伙伴们带着竹篮走在山林道路上', 'R-Gan Junior participants walking along a mountain road with bamboo baskets'),
       position: 'center 48%',
     },
   },
