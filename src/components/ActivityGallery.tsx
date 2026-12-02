@@ -128,6 +128,8 @@ export default function ActivityGallery({ photos, label, openingPairCaption, lay
       <div className={filmstrip ? 'activity-filmstrip-frame' : undefined} data-overflow-right={filmstrip && !edges.end || undefined}>
       <ul
         ref={track}
+        tabIndex={filmstrip && photos.length > 1 ? 0 : undefined}
+        aria-label={filmstrip ? t('左右滑动浏览照片', 'Swipe to browse photos') : undefined}
         onScroll={(event) => updateSlide(event.currentTarget)}
         onKeyDown={(event) => onArrow(event, slide, slides.length, move)}
         onPointerDown={startDrag}
@@ -152,11 +154,7 @@ export default function ActivityGallery({ photos, label, openingPairCaption, lay
                   <img src={photo.src} width={photo.width} height={photo.height} alt={alt}
                     loading="lazy" decoding="async" draggable={false}
                     onContextMenu={photo.watermarkedPreview ? (event) => event.preventDefault() : undefined} />
-                  <button type="button" className="activity-filmstrip__zoom"
-                    aria-label={t(`放大照片：${alt}`, `Enlarge photo: ${alt}`)}
-                    onClick={(event) => { opener.current = event.currentTarget; setExpanded(index); }}>
-                    <ZoomIn className="size-5" aria-hidden="true" />
-                  </button>
+
                 </div>
               );
 

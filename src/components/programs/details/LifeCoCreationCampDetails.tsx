@@ -1,3 +1,5 @@
+import ActivityGallery from '@/components/ActivityGallery';
+import { recentActivities } from '@/content/recentActivities';
 import { lifeCoCreationPractices, lifeCoCreationRhythm } from '@/content/programDetails';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { pickLocalized } from '@/lib/brand';
@@ -5,8 +7,20 @@ import { pickLocalized } from '@/lib/brand';
 export default function LifeCoCreationCampDetails() {
   const { lang, t } = useLanguage();
 
+  const summerCamp = recentActivities.find(activity => activity.id === 'summer-co-creation-camp');
+
   return (
     <div>
+      {summerCamp && <section id={summerCamp.id} aria-labelledby="summer-camp-title" className="scroll-mt-28 border-b border-primary/20 py-12 md:py-16">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,0.68fr)_minmax(0,1.32fr)] lg:items-center lg:gap-12">
+          <div>
+            <p className="text-sm text-primary">{t('2026 夏日共创', 'Summer 2026')}</p>
+            <h2 id="summer-camp-title" className="mt-2 font-serif text-2xl leading-tight text-[#ea6a2a] sm:text-3xl">{pickLocalized(summerCamp.title, lang)}</h2>
+            <p className="mt-4 text-base leading-8 text-foreground/75">{pickLocalized(summerCamp.summary, lang)}</p>
+          </div>
+          <div className="min-w-0"><ActivityGallery layout="filmstrip" photos={summerCamp.photos} label={pickLocalized(summerCamp.title, lang)} /></div>
+        </div>
+      </section>}
       <section aria-labelledby="co-creation-practices-title" className="program-detail-section">
         <div className="program-detail-intro">
           <p>{t('共同生活，是共创真正开始的地方', 'Shared life is where co-creation begins')}</p>

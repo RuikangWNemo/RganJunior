@@ -40,6 +40,7 @@ describe('homepage editorial refresh', () => {
     );
     expect(heroSubtitle?.querySelectorAll('.home-hero-subtitle__line')[1]).toHaveTextContent('长出内在的力量');
     expect(screen.getByRole('heading', { level: 2, name: '近期活动' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /放大照片/ })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: '我们相信什么' })).toBeInTheDocument();
     expect(screen.queryByText('身体力行')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: '我们的项目' })).toBeInTheDocument();
