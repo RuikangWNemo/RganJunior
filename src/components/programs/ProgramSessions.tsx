@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { getActionInquiryPath, type ActionProgramId } from '@/content/actionPrograms';
+import { type ActionProgramId } from '@/content/actionPrograms';
 import { getProgramCatalog, localizedField, resolveProgramPhotos, sessionPath, type ProgramSession } from '@/services/programs';
 
 export function isPastSession(session: ProgramSession, today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())) {
@@ -53,15 +53,27 @@ export function SessionCard({ session }: { session: ProgramSession }) {
   const { lang, t } = useLanguage();
   const title = localizedField(session.title_zh, session.title_en, lang);
   const date = localizedField(session.date_label_zh, session.date_label_en, lang) || [session.starts_on, session.ends_on].filter(Boolean).join(' – ');
-  return <article className="min-w-0 rounded-xl border border-border bg-background p-5 sm:p-6">
-    <Link to={sessionPath(session)} aria-label={t(`查看活动：${title}`, `View session: ${title}`)}><SessionPhotos session={session} coverOnly /></Link>
-    <p className="mt-5 text-sm text-muted-foreground">{date} · {localizedField(session.location_zh, session.location_en, lang)}</p>
-    <h4 className="mt-3 text-2xl text-primary"><Link to={sessionPath(session)}>{title}</Link></h4>
-    <p className="mt-3 text-sm text-primary">{isPastSession(session) ? t('已结束 · 报名关闭', 'Past session · Registration closed') : session.registration_state === 'open' ? t('正在招募', 'Registration open') : session.registration_state === 'closed' ? t('报名已关闭', 'Registration closed') : t('接受参与意向', 'Expressions of interest welcome')}</p>
-    <ul className="my-4 list-inside list-disc space-y-2 leading-7">{(lang === 'en' && session.highlights_en.length ? session.highlights_en : session.highlights_zh).map((line, i) => <li key={i}>{line}</li>)}</ul>
-    <SessionLinks session={session} />
-    <div className="mt-4 flex flex-wrap items-center gap-x-5"><Link to={sessionPath(session)} className="py-2 underline underline-offset-4">{t('活动详情', 'Session details')} →</Link><SessionShare session={session} /></div>
-  </article>;
+  const location = localizedField(session.location_zh, session.location_en, lang);
+  const past = isPastSession(session);
+  const status = past ? t('活动回顾', 'Past session') : session.registration_state === 'open'
+    ? t('正在招募', 'Registration open') : session.registration_state === 'closed'
+      ? t('报名已关闭', 'Registration closed') : t('即将开展', 'Coming up');
+
+  return (
+    <article className="min-w-0 border-b border-border last:border-b-0">
+      <Link to={sessionPath(session)} aria-label={t(`查看活动：${title}`, `View session: ${title}`)}
+        className="group grid min-h-16 grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 rounded-md px-3 py-4 hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[12rem_minmax(0,1fr)_auto] sm:items-center sm:gap-5 sm:px-4">
+        <p className="col-span-2 text-xs leading-5 text-muted-foreground tabular-nums sm:col-span-1 sm:text-sm">{date || t('日期待公布', 'Date to be announced')}</p>
+        <div className="min-w-0">
+          <h4 className="text-pretty text-base font-medium leading-6 text-primary">{title}</h4>
+          {location && <p className="mt-1 text-xs leading-5 text-muted-foreground">{location}</p>}
+        </div>
+        <span className="flex items-center justify-end gap-3 text-xs text-primary/75">
+          {status}<span aria-hidden="true">→</span>
+        </span>
+      </Link>
+    </article>
+  );
 }
 
 export default function ProgramSessions({ programId }: { programId: ActionProgramId }) {
@@ -70,19 +82,48 @@ export default function ProgramSessions({ programId }: { programId: ActionProgra
   const [category, setCategory] = useState('all');
   const products = catalog.data?.products.filter(p => p.program_id === programId) ?? [];
   const productIds = new Set(products.map(p => p.id));
-  const sessions = (catalog.data?.sessions ?? []).filter(s => productIds.has(s.product_id) && (category === 'all' || category === s.product_id));
-  return <section className="my-12 border-t border-border pt-8" aria-label={t('营期与活动', 'Sessions and activities')}>
-    <h2 className="text-3xl text-primary">{t('营期与活动', 'Sessions and activities')}</h2>
-    {catalog.isPending ? <p role="status" className="mt-4">{t('正在读取营期…', 'Loading sessions…')}</p> : catalog.isError ? <div role="alert" className="mt-4"><p>{t('营期资料暂时无法读取，请稍后重试或联系我们。', 'Session information is temporarily unavailable. Please retry or contact us.')}</p><button className="min-h-11 underline" onClick={() => void catalog.refetch()}>{t('重试', 'Retry')}</button></div> : <>
-      {products.length > 0 && <div role="group" aria-label={t('主题与产品分类', 'Themes and products')} className="my-6 flex flex-wrap gap-2">
-        {[{ id: 'all', name_zh: '全部主题', name_en: 'All themes' }, ...products].map(p => <button key={p.id} type="button" onClick={() => setCategory(p.id)} aria-pressed={category === p.id} className="min-h-11 rounded-full border border-border px-4 text-sm aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground">{localizedField(p.name_zh, p.name_en, lang)}</button>)}
-      </div>}
-      {(['upcoming','past'] as const).map(phase => {
+  const allSessions = (catalog.data?.sessions ?? []).filter(s => productIds.has(s.product_id));
+  const populatedProducts = products.filter(p => allSessions.some(s => s.product_id === p.id));
+  // A refreshed catalog may remove the selected theme; fall back to all records.
+  const selectedCategory = populatedProducts.some(p => p.id === category) ? category : 'all';
+  const sessions = allSessions.filter(s => selectedCategory === 'all' || selectedCategory === s.product_id);
+
+  const hasBothPhases = sessions.some(s => isPastSession(s)) && sessions.some(s => !isPastSession(s));
+
+  if (catalog.isPending) return null;
+  if (catalog.isError) return (
+    <div role="alert" className="mx-auto my-6 flex max-w-4xl flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+      <p>{t('营期资料暂时无法读取。', 'Session information is temporarily unavailable.')}</p>
+      <button type="button" className="min-h-11 text-primary underline underline-offset-4" onClick={() => void catalog.refetch()}>{t('重试', 'Retry')}</button>
+    </div>
+  );
+  if (!allSessions.length) return null;
+
+  return (
+    <section className="program-sessions mx-auto my-6 max-w-4xl border-t border-border pt-4 sm:my-8" aria-label={t('营期与活动', 'Sessions and activities')}>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-3 sm:px-4">
+        <h2 className="text-balance text-lg font-medium text-primary">{t('营期与活动', 'Sessions and activities')}</h2>
+        {populatedProducts.length > 1 && (
+          <div role="group" aria-label={t('主题与产品分类', 'Themes and products')} className="flex flex-wrap gap-x-4">
+            {[{ id: 'all', name_zh: '全部主题', name_en: 'All themes' }, ...populatedProducts].map(p => (
+              <button key={p.id} type="button" onClick={() => setCategory(p.id)} aria-pressed={selectedCategory === p.id}
+                className="min-h-11 border-b border-transparent text-sm text-muted-foreground hover:text-primary aria-pressed:border-primary aria-pressed:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                {localizedField(p.name_zh, p.name_en, lang)}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      {(['upcoming', 'past'] as const).map(phase => {
         const group = sessions.filter(s => isPastSession(s) === (phase === 'past')).sort((a, b) => phase === 'upcoming' ? (a.starts_on ?? '9999').localeCompare(b.starts_on ?? '9999') : (b.starts_on ?? '').localeCompare(a.starts_on ?? ''));
-        return <div key={phase} className="mt-8"><h3 className="mb-5 text-2xl text-primary">{phase === 'upcoming' ? t('下一期活动', 'Upcoming sessions') : t('以往活动', 'Past sessions')}</h3>
-          {group.length ? <div className="grid gap-6 lg:grid-cols-2">{group.map(session => <SessionCard key={session.id} session={session} />)}</div> : <p className="leading-8 text-muted-foreground">{phase === 'upcoming' ? <>{t('下一期待公布。', 'The next session will be announced here.')} <Link className="underline underline-offset-4" to={getActionInquiryPath(programId)}>{t('登记下一期意向', 'Register interest in the next session')}</Link></> : t('这一分类的活动记录正在整理中。', 'Past sessions in this category are being documented.')}</p>}
-        </div>;
+        if (!group.length) return null;
+        return (
+          <div key={phase} className="mt-2">
+            {hasBothPhases && <h3 className="px-3 pb-1 text-xs text-muted-foreground sm:px-4">{phase === 'upcoming' ? t('即将开展', 'Upcoming sessions') : t('以往活动', 'Past sessions')}</h3>}
+            <div>{group.map(session => <SessionCard key={session.id} session={session} />)}</div>
+          </div>
+        );
       })}
-    </>}
-  </section>;
+    </section>
+  );
 }

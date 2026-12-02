@@ -1,3 +1,4 @@
+import teaForTeachersHtml from './voices/tea-for-teachers-chengdu-tianli.en.html?raw';
 import reviewHtml from './voices/believe-and-see-camp-review.en.html?raw';
 import letterHtml from './voices/chengzi-camp-letter.en.html?raw';
 
@@ -7,6 +8,12 @@ export const articleTranslations: Record<string, {
   excerptZh: string;
   html: string;
 }> = {
+  'tea-for-teachers-chengdu-tianli': {
+    title: 'Three Bowls of Tea for Our Teachers',
+    excerptZh: '11 月 6 日，我在成都天立国高为 12 位老师和 1 位校长举办了茶会。从布置茶席、伸展身体到三碗静心茶，这是 Tea for Teachers 的首个学校试点。',
+    excerpt: 'On November 6, I hosted twelve teachers and a principal at Chengdu Tianli for the first school pilot of Tea for Teachers, sharing stretches and three mindful bowls of tea.',
+    html: teaForTeachersHtml,
+  },
   'believe-and-see-camp-review': {
     excerptZh: '从替伙伴安排好一切，到学会等待、陪伴和信任，Nate 在五天的共创生活中重新理解了发起人的角色，也学着相信自己。',
     title: 'Believe, and You Will See: Looking Back on the Life Co-creation Camp',
