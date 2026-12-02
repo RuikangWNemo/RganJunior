@@ -19698,36 +19698,7 @@ html:lang(en) .join-editorial-role__title {
   object-fit: contain;
   transition: transform 200ms ease-out;
 }
-.activity-filmstrip__zoom {
-  position: absolute;
-  right: 0.75rem;
-  bottom: 0.75rem;
-  display: grid;
-  width: 2.75rem;
-  height: 2.75rem;
-  place-items: center;
-  border: 1px solid rgb(255 255 255 / 0.5);
-  border-radius: 50%;
-  background: hsl(var(--background) / 0.95);
-  color: hsl(var(--primary));
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
-  cursor: zoom-in;
-  transition: opacity 180ms ease-out, transform 180ms ease-out;
-}
-.activity-filmstrip__zoom:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.activity-filmstrip__zoom:active { transform: scale(0.94); }
-@media (hover: hover) and (pointer: fine) {
-  .activity-filmstrip__zoom { opacity: 0; transform: translateY(5px) scale(0.94); pointer-events: none; }
-  .activity-filmstrip__photo:hover > img,
-  .activity-filmstrip__photo:focus-within > img { transform: scale(1.025); }
-  .activity-filmstrip__photo:hover .activity-filmstrip__zoom,
-  .activity-filmstrip__photo:focus-within .activity-filmstrip__zoom { opacity: 1; transform: none; pointer-events: auto; }
-  .activity-filmstrip[data-dragging] .activity-filmstrip__photo > img { transform: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .activity-filmstrip__photo > img, .activity-filmstrip__zoom { transition: none; }
-  .activity-filmstrip__photo:hover > img, .activity-filmstrip__photo:focus-within > img { transform: none; }
-}
+.activity-filmstrip:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 4px; }
 
 /* Activity copy uses the site's regular reading font in both languages. */
 .home-editorial .home-activities :is(p, a) {

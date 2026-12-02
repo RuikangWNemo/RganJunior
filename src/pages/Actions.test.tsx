@@ -40,6 +40,8 @@ describe('Actions', () => {
     expect(screen.getByRole('heading', { level: 2, name: '阿柑少年生活体验营' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: '阿柑少年生活共创营' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: '阿柑少年日常行动计划' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '教师公益茶会 · 成都天立' })).toHaveAttribute('href', '/programs/action-group#tea-life');
+    expect(screen.getByRole('link', { name: '夏日共创 · 5 天 4 夜' })).toHaveAttribute('href', '/programs/life-co-creation-camp#summer-co-creation-camp');
     expect(screen.getByRole('heading', { level: 2, name: '青少年研究计划' })).toBeInTheDocument();
 
     const detailLinks = screen.getAllByRole('link', { name: /查看项目详情/ });

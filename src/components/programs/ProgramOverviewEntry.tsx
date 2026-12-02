@@ -1,3 +1,4 @@
+import { programHighlights } from '@/content/programHighlights';
 import ProgramSessions from './ProgramSessions';
 import OptimizedImage from '@/components/OptimizedImage';
 import { ArrowRight } from 'lucide-react';
@@ -56,6 +57,17 @@ export default function ProgramOverviewEntry({
           <p className="program-overview-entry__summary text-pretty">
             {pickLocalized(program.summary, lang)}
           </p>
+          {programHighlights[program.id] && (
+            <ul aria-label={t('活动亮点', 'Activity highlights')} className="mt-5 flex flex-wrap gap-2">
+              {programHighlights[program.id]?.map(highlight => (
+                <li key={highlight.href} className="min-w-0">
+                  <Link to={highlight.href} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-current/20 px-4 py-2 text-sm leading-6 text-primary transition-colors hover:bg-primary/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                    {pickLocalized(highlight.label, lang)}<ArrowRight className="size-3.5 shrink-0" aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
           <Link
             to={program.detailPath}
             aria-label={`${t('查看项目详情', 'View program details')}：${localizedTitle}`}

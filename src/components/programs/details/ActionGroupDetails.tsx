@@ -22,11 +22,11 @@ export default function ActionGroupDetails() {
           )}
         </p>
         <div className="mt-10 grid gap-8 md:grid-cols-2">
-          <article className="rounded-2xl bg-secondary/45 p-5 sm:p-8 md:col-span-2">
-            <div className="grid gap-6 md:grid-cols-2 md:items-center lg:gap-8">
+          <article className="border-t border-primary/20 pt-7 md:col-span-2">
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,0.68fr)_minmax(0,1.32fr)] lg:items-center lg:gap-12">
               <div>
                 <p className="text-sm font-medium text-primary">{t('成都天立国高已开展试点', 'Pilot held at Chengdu Tianli')}</p>
-                <h3 className="mt-2 font-serif text-2xl text-foreground">
+                <h3 className="mt-2 font-serif text-2xl text-[#ea6a2a]">
                   {t('教师公益茶会（Tea for Teachers）', 'Tea for Teachers')}
                 </h3>
                 <p className="mt-4 text-base leading-8 text-muted-foreground">
@@ -36,7 +36,7 @@ export default function ActionGroupDetails() {
                   {t('目前计划每月在成都天立国高举办两期公益茶会。', 'The plan is to hold two tea gatherings a month at Chengdu Tianli.')}
                 </p>
               </div>
-              <ActivityGallery photos={teaForTeachersActivity.photos} label={t('教师公益茶会', 'Tea for Teachers')} />
+              <div className="min-w-0"><ActivityGallery layout="filmstrip" photos={teaForTeachersActivity.photos} label={t('教师公益茶会', 'Tea for Teachers')} /></div>
             </div>
             <p className="mt-6 border-t border-primary/15 pt-4 text-sm leading-7 text-foreground/75">
               {t(
