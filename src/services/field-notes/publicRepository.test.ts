@@ -35,6 +35,17 @@ describe('public Field Notes repository', () => {
       .toBe('/images/activities/teachers-tea-group.webp');
   });
 
+  it('uses the approved Nate byline only on the tea story', async () => {
+    listPublished.mockResolvedValue(['tea-for-teachers-chengdu-tianli', 'another-story'].map(slug => ({
+      id: 12, slug, title: 'Story', status: 'published', visibility: 'public',
+      field_note_authors: [{ people: { slug: 'nateshi-94403ff7', display_name: 'Nate', nature_name: '液态氧' } }],
+    })));
+    const notes = await fieldNotesRepository.listPublishedNotes({ language: 'zh' });
+    expect(notes.find(note => note.slug === 'tea-for-teachers-chengdu-tianli')?.authors[0].name)
+      .toEqual({ zh: 'Nate', en: 'Nate' });
+    expect(notes.find(note => note.slug === 'another-story')?.authors[0].name.zh).toBe('液态氧');
+  });
+
   it('deduplicates the original and managed article by stable slug', () => {
     const old = { slug: 'same-story', title: { zh: 'Old', en: 'Old' } } as FieldNote;
     const managed = { slug: 'same-story', title: { zh: 'Edited', en: 'Edited' } } as FieldNote;

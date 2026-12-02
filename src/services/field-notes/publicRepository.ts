@@ -92,16 +92,22 @@ function mappedAuthors(record: PublicNoteRecord): FieldNotePerson[] {
   const authors = nestedRecords(record.field_note_authors)
     .map((row) => asRecord(row.people))
     .filter((person): person is PublicNoteRecord => Boolean(person))
-    .map((person): FieldNotePerson => ({
-      slug: String(person.slug ?? 'community-author'),
-      name: {
-        zh: String(person.nature_name || person.display_name || '社群作者'),
-        en: articleAuthorNames[String(person.nature_name || person.display_name)] || String(person.nature_name || person.display_name || 'Community author'),
-      },
-      identityLabel: { zh: '社群作者', en: 'Community author' },
-      introduction: { zh: '', en: '' },
-      avatar: articleAuthorPortraits[String(person.slug)] || communityMascot,
-    }));
+    .map((person): FieldNotePerson => {
+      // This story was approved with Nate's byline; keep his profile nickname unchanged.
+      const approvedByline = record.slug === 'tea-for-teachers-chengdu-tianli' && person.slug === 'nateshi-94403ff7'
+        ? 'Nate' : undefined;
+      const byline = approvedByline || String(person.nature_name || person.display_name || '');
+      return {
+        slug: String(person.slug ?? 'community-author'),
+        name: {
+          zh: byline || '社群作者',
+          en: approvedByline || articleAuthorNames[byline] || byline || 'Community author',
+        },
+        identityLabel: { zh: '社群作者', en: 'Community author' },
+        introduction: { zh: '', en: '' },
+        avatar: articleAuthorPortraits[String(person.slug)] || communityMascot,
+      };
+    });
   return authors;
 }
 
