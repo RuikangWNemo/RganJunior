@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 const chineseProgramTitleLines: Record<ActionProgramOption['id'], readonly [string, string]> = {
   'life-experience-camp': ['阿柑少年', '生活体验营'],
   'life-co-creation-camp': ['阿柑少年', '生活共创营'],
-  'action-group': ['阿柑少年', '行动小组'],
+  'action-group': ['阿柑少年', '日常行动计划'],
   'public-projects': ['青少年', '研究计划'],
 };
 

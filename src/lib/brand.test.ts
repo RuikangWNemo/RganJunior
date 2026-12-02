@@ -6,7 +6,7 @@ describe('program route metadata', () => {
     expect(getDocumentTitle('/programs/life-experience-camp', 'zh')).toBe('阿柑少年生活体验营 | 阿柑少年');
     expect(getDocumentTitle('/programs/life-co-creation-camp', 'zh')).toBe('阿柑少年生活共创营 | 阿柑少年');
     expect(getDocumentTitle('/programs/action-group', 'en')).toBe(
-      "R-Gan Junior Action Group | R-Gan Junior",
+      "R-Gan Junior Everyday Action Plan | R-Gan Junior",
     );
     expect(getRouteDescription('/programs/public-projects', 'zh')).toContain('研究方法');
   });
@@ -19,7 +19,7 @@ describe('program route metadata', () => {
 
   it('provides metadata for both public Impact pages', () => {
     expect(getDocumentTitle('/impact', 'zh')).toBe('影响与记录 | 阿柑少年');
-    expect(getDocumentTitle('/impact/awards', 'en')).toBe("Awards & Achievements | R-Gan Junior");
+    expect(getDocumentTitle('/impact/awards', 'en')).toBe("Awards & Honours | R-Gan Junior");
     expect(getRouteDescription('/impact/awards', 'zh')).toContain('论文发表');
   });
 

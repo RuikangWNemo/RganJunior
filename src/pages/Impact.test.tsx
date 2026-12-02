@@ -98,7 +98,7 @@ describe("Impact", () => {
       screen.getByRole("heading", { level: 1, name: "Impact & Records" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("region", { name: "Awards & Achievements" }),
+      screen.getByRole("region", { name: "Awards & Honours" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", {

@@ -144,13 +144,13 @@ describe('Navbar mobile drawer', () => {
 
     const desktopMenu = screen.getByRole('menu', { name: '影响次级菜单' });
     expect(within(desktopMenu).getByRole('menuitem', { name: '影响与记录' })).toHaveAttribute('href', '/impact');
-    expect(within(desktopMenu).getByRole('menuitem', { name: '获奖与成果' })).toHaveAttribute('aria-current', 'location');
+    expect(within(desktopMenu).getByRole('menuitem', { name: '获奖与荣誉' })).toHaveAttribute('aria-current', 'location');
 
     fireEvent.click(screen.getByRole('button', { name: '打开导航菜单' }));
     const dialog = await screen.findByRole('dialog', { name: '网站导航' });
     fireEvent.click(within(dialog).getByRole('button', { name: '影响' }));
     expect(within(dialog).getByRole('button', { name: '影响与记录' })).toBeInTheDocument();
-    expect(within(dialog).getByRole('button', { name: '获奖与成果' })).toHaveAttribute('aria-current', 'location');
+    expect(within(dialog).getByRole('button', { name: '获奖与荣誉' })).toHaveAttribute('aria-current', 'location');
   });
 
   it('keeps mobile groups collapsed, opens only the clicked group, and resets on reopening', async () => {
@@ -259,7 +259,7 @@ describe('Navbar mobile drawer', () => {
       'href',
       '/programs#life-co-creation-camp',
     );
-    expect(within(menu).getByRole('menuitem', { name: '行动小组' })).toHaveAttribute(
+    expect(within(menu).getByRole('menuitem', { name: '日常行动计划' })).toHaveAttribute(
       'aria-current',
       'location',
     );
@@ -302,7 +302,7 @@ describe('Navbar mobile drawer', () => {
 
     expect(
       within(screen.getByRole('menu', { name: '项目次级菜单' })).getByRole('menuitem', {
-        name: '行动小组',
+        name: '日常行动计划',
       }),
     ).toHaveAttribute('aria-current', 'location');
   });

@@ -1,0 +1,195 @@
+import * as Dialog from '@radix-ui/react-dialog';
+import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
+import { useRef, useState, type KeyboardEvent } from 'react';
+import type { ActivityPhoto } from '@/content/recentActivities';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { pickLocalized, type LocalizedText } from '@/lib/brand';
+
+const controlClass = 'inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-current/20 hover:bg-current/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-current disabled:opacity-35';
+
+function PhotoCreationNote({ text }: { text: LocalizedText }) {
+  const { lang, t } = useLanguage();
+  return (
+    <details className="mt-2 border-t border-current/15 pt-2 text-sm leading-7">
+      <summary className="w-fit cursor-pointer font-medium">{t('创作想法', 'Notes from the photographer')}</summary>
+      <blockquote className="mt-2 border-l border-current/25 pl-4">{pickLocalized(text, lang)}</blockquote>
+    </details>
+  );
+}
+
+export default function ActivityGallery({ photos, label, openingPairCaption }: {
+  photos: readonly ActivityPhoto[];
+  label: string;
+  openingPairCaption?: LocalizedText;
+}) {
+  const { lang, t } = useLanguage();
+  const track = useRef<HTMLUListElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const [slide, setSlide] = useState(0);
+  const [expanded, setExpanded] = useState<number | null>(null);
+  const previous = t('上一张照片', 'Previous photo');
+  const next = t('下一张照片', 'Next photo');
+
+  function move(index: number) {
+    const target = track.current?.children.item(index) as HTMLElement | null | undefined;
+    if (!target) return;
+
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    track.current?.scrollTo({ left: target.offsetLeft, behavior: reducedMotion ? 'instant' : 'smooth' });
+  }
+
+  function updateSlide(rail: HTMLUListElement) {
+    const closest = Array.from(rail.children).reduce(
+      (nearest, child, index) => (
+        Math.abs((child as HTMLElement).offsetLeft - rail.scrollLeft) <
+        Math.abs((rail.children[nearest] as HTMLElement).offsetLeft - rail.scrollLeft) ? index : nearest
+      ),
+      0,
+    );
+    setSlide(closest);
+  }
+
+  function onArrow(event: KeyboardEvent, index: number, count: number, goTo: (index: number) => void) {
+    const step = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+    if (!step || event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    const nextIndex = index + step;
+    if (nextIndex >= 0 && nextIndex < count) goTo(nextIndex);
+  }
+
+  if (!photos.length) return null;
+
+  const pairedOpening = Boolean(openingPairCaption && photos.length > 1);
+  const openingCount = pairedOpening ? 2 : 1;
+  const entries = photos.map((photo, index) => ({ photo, index }));
+  const slides = [entries.slice(0, openingCount), ...entries.slice(openingCount).map((entry) => [entry])];
+  const openPhoto = expanded === null ? null : photos[expanded];
+  const leadingPhoto = slides[slide]?.[0]?.photo;
+  const slideCaption = pairedOpening && slide === 0 ? openingPairCaption : leadingPhoto?.caption;
+
+  return (
+    <div role="region" aria-label={t(`${label}相册`, `${label} photo gallery`)} className="min-w-0">
+      <ul
+        ref={track}
+        onScroll={(event) => updateSlide(event.currentTarget)}
+        onKeyDown={(event) => onArrow(event, slide, slides.length, move)}
+        className="relative flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {slides.map((frame) => (
+          <li key={frame[0].photo.src} className={`grid aspect-[4/3] w-full shrink-0 snap-start sm:aspect-[16/10] ${frame.length > 1 ? 'grid-cols-2 gap-2 sm:gap-3' : 'grid-cols-1'}`}>
+            {frame.map(({ photo, index }) => {
+              const alt = pickLocalized(photo.alt, lang);
+
+              return (
+                <button
+                  key={photo.src}
+                  type="button"
+                  aria-label={t(`放大照片：${alt}`, `Enlarge photo: ${alt}`)}
+                  onClick={(event) => {
+                    opener.current = event.currentTarget;
+                    setExpanded(index);
+                  }}
+                  className="group relative block min-h-0 min-w-0 cursor-zoom-in overflow-hidden rounded-2xl bg-secondary/65 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-primary"
+                >
+                  <img
+                    src={photo.src}
+                    width={photo.width}
+                    height={photo.height}
+                    alt={alt}
+                    loading="lazy"
+                    decoding="async"
+                    draggable={photo.watermarkedPreview ? false : undefined}
+                    onContextMenu={photo.watermarkedPreview ? (event) => event.preventDefault() : undefined}
+                    className="absolute inset-0 h-full w-full object-contain"
+                  />
+                  <span aria-hidden="true" className="absolute bottom-3 right-3 flex size-9 items-center justify-center rounded-full bg-black/65 text-white group-hover:bg-black/90">
+                    <ZoomIn className="size-4" />
+                  </span>
+                </button>
+              );
+            })}
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-primary">
+        <p className="min-w-0 flex-1 leading-6">
+          {slideCaption ? pickLocalized(slideCaption, lang) : photos.length > 1
+            ? t('左右滑动，点击放大', 'Swipe to browse, select to enlarge')
+            : t('点击放大', 'Select to enlarge')}
+        </p>
+        {slides.length > 1 && (
+          <div role="group" aria-label={t('切换照片', 'Browse photos')} className="ml-auto flex shrink-0 items-center gap-2">
+            <button type="button" className={controlClass} onClick={() => move(slide - 1)} disabled={slide === 0} aria-label={pairedOpening ? t('上一页相册', 'Previous gallery page') : previous}>
+              <ChevronLeft className="size-5" aria-hidden="true" />
+            </button>
+            <span aria-live="polite" className="min-w-10 text-center tabular-nums">{slide + 1} / {slides.length}</span>
+            <button type="button" className={controlClass} onClick={() => move(slide + 1)} disabled={slide === slides.length - 1} aria-label={pairedOpening ? t('下一页相册', 'Next gallery page') : next}>
+              <ChevronRight className="size-5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </div>
+      {leadingPhoto?.creationNote && <PhotoCreationNote key={leadingPhoto.src} text={leadingPhoto.creationNote} />}
+
+      <Dialog.Root open={expanded !== null} onOpenChange={(open) => { if (!open) setExpanded(null); }}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-[100] bg-black/90" />
+          <Dialog.Content
+            aria-describedby={undefined}
+            className="fixed left-1/2 top-1/2 z-[101] max-h-[96dvh] w-[calc(100%-1.25rem)] max-w-[96rem] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-[#161817] p-3 text-white sm:p-5"
+            onKeyDown={(event) => { if (expanded !== null) onArrow(event, expanded, photos.length, setExpanded); }}
+            onCloseAutoFocus={(event) => { event.preventDefault(); opener.current?.focus(); }}
+          >
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <Dialog.Title className="text-sm leading-6 sm:text-base">{label}</Dialog.Title>
+              <Dialog.Close className={controlClass} aria-label={t('关闭大图', 'Close enlarged photo')}>
+                <X className="size-5" aria-hidden="true" />
+              </Dialog.Close>
+            </div>
+            {openPhoto && expanded !== null && (
+              <figure>
+                <img
+                  src={openPhoto.src}
+                  width={openPhoto.width}
+                  height={openPhoto.height}
+                  alt={pickLocalized(openPhoto.alt, lang)}
+                  draggable={openPhoto.watermarkedPreview ? false : undefined}
+                  onContextMenu={openPhoto.watermarkedPreview ? (event) => event.preventDefault() : undefined}
+                  className="mx-auto block h-auto max-h-[calc(96dvh-12rem)] w-auto max-w-full object-contain"
+                />
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                  <figcaption className="min-w-0 flex-1 text-sm leading-6">
+                    <span aria-live="polite">{pickLocalized(openPhoto.caption ?? openPhoto.alt, lang)}</span>
+                    {openPhoto.watermarkedPreview && (
+                      <span className="mt-1 block text-white/65">
+                        {t('带水印的网页预览，请勿复制或转载。', 'Watermarked web preview. Please do not copy or repost.')}
+                      </span>
+                    )}
+                    {openPhoto.openFullSize && (
+                      <a href={openPhoto.src} target="_blank" rel="noopener noreferrer" className="ml-3 inline-flex min-h-11 items-center underline underline-offset-4">
+                        {t('在新标签页打开高清图', 'Open full-size image in a new tab')}
+                      </a>
+                    )}
+                  </figcaption>
+                  {photos.length > 1 && (
+                    <div role="group" aria-label={t('切换大图', 'Browse enlarged photos')} className="ml-auto flex shrink-0 items-center gap-2">
+                      <button type="button" className={controlClass} onClick={() => setExpanded(expanded - 1)} disabled={expanded === 0} aria-label={previous}>
+                        <ChevronLeft className="size-5" aria-hidden="true" />
+                      </button>
+                      <span className="min-w-10 text-center text-sm tabular-nums">{expanded + 1} / {photos.length}</span>
+                      <button type="button" className={controlClass} onClick={() => setExpanded(expanded + 1)} disabled={expanded === photos.length - 1} aria-label={next}>
+                        <ChevronRight className="size-5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+                {openPhoto.creationNote && <PhotoCreationNote key={openPhoto.src} text={openPhoto.creationNote} />}
+              </figure>
+            )}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </div>
+  );
+}

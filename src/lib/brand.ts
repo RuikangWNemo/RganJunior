@@ -110,8 +110,8 @@ export const ROUTE_META: Record<string, RouteMeta> = {
       en: "Programs",
     },
     description: {
-      zh: "了解阿柑少年的生活体验营、生活共创营、三个月行动小组和青少年研究计划。",
-      en: "Explore R-Gan Junior's Life Immersion Camp, Life Co-creation Camp, three-month Action Group, and R-Gan Junior Research Program.",
+      zh: "了解阿柑少年的生活体验营、生活共创营、日常行动计划和青少年研究计划。",
+      en: "Explore R-Gan Junior's Life Immersion Camp, Life Co-creation Camp, Everyday Action Plan, and R-Gan Junior Research Program.",
     },
   },
   "/programs/inquiry": {
@@ -156,12 +156,12 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   },
   "/programs/action-group": {
     title: {
-      zh: "阿柑少年行动小组",
-      en: "R-Gan Junior Action Group",
+      zh: "阿柑少年日常行动计划",
+      en: "R-Gan Junior Everyday Action Plan",
     },
     description: {
-      zh: "了解阿柑少年行动小组三个月的持续行动路径、线上共学、家庭实践、线下共创和常见问题。",
-      en: "Learn about the R-Gan Junior Action Group's three-month program, online learning, activities with family, in-person co-creation, and frequently asked questions.",
+      zh: "了解阿柑少年日常行动计划、茶生活专项和持续共学安排。",
+      en: "Explore the R-Gan Junior Everyday Action Plan, the Tea Life Initiative, and ways to keep learning together.",
     },
   },
   "/programs/public-projects": {
@@ -216,12 +216,12 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   },
   "/impact/awards": {
     title: {
-      zh: "获奖与成果",
-      en: "Awards & Achievements",
+      zh: "获奖与荣誉",
+      en: "Awards & Honours",
     },
     description: {
-      zh: "查看阿柑少年的竞赛结果、论文发表、论坛经历及对应的真实资料记录。",
-      en: "Explore R-Gan Junior competition results, publications, forums, and their source material.",
+      zh: "查看阿柑少年的竞赛结果、论文发表、论坛、参展经历及相关资料。",
+      en: "Explore R-Gan Junior competition results, publications, forums, exhibitions, and their source material.",
     },
   },
   "/voices": {

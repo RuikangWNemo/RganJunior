@@ -86,7 +86,7 @@ describe('JoinUs', () => {
     expect(fitTrigger).toHaveAttribute('aria-expanded', 'false');
     expect(screen.getByText('生活体验营')).toBeVisible();
     expect(screen.getByText('生活共创营')).toBeVisible();
-    expect(screen.getByText('阿柑少年行动小组')).toBeVisible();
+    expect(screen.getByText('阿柑少年日常行动计划')).toBeVisible();
     expect(screen.getByText('青少年研究与公共议题项目')).toBeVisible();
 
     fireEvent.click(fitTrigger);

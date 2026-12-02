@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LanguageProvider } from '@/contexts/LanguageContext';
@@ -27,7 +27,7 @@ describe('ProgramDetail', () => {
   it.each([
     ['/programs/life-experience-camp', '阿柑少年生活体验营', '用两天，重新感觉生活', 'life-experience-camp'],
     ['/programs/life-co-creation-camp', '阿柑少年生活共创营', '五天里，我们一起承担', 'life-co-creation-camp'],
-    ['/programs/action-group', '阿柑少年行动小组', '三个月，把相遇带回日常', 'action-group'],
+    ['/programs/action-group', '阿柑少年日常行动计划', '三个月，把相遇带回日常', 'action-group'],
     ['/programs/public-projects', '青少年研究计划', '从真实问题开始研究', 'public-projects'],
   ])('renders the dedicated content at %s', (path, title, sectionTitle, programId) => {
     const { container } = renderProgramDetail(path);
@@ -44,6 +44,25 @@ describe('ProgramDetail', () => {
       `/programs#${programId}`,
     );
     expect(container.querySelector(`[data-schema-id="program-faq-${programId}"]`)).toBeInTheDocument();
+  });
+
+  it('distinguishes the completed teacher pilot from upcoming tea activities', () => {
+    renderProgramDetail('/programs/action-group');
+
+    expect(screen.getByRole('heading', { name: /Tea for Teachers/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Tea for Families/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Tea Together/ })).toBeInTheDocument();
+    expect(screen.getByText(/首个试点学校/)).toBeInTheDocument();
+    expect(screen.getByText(/12 位老师和 1 位校长参加，共 13 人/)).toBeInTheDocument();
+    expect(screen.getByText(/三碗静心茶/)).toBeInTheDocument();
+    expect(screen.getByText(/每月在成都天立国高举办两期/)).toBeInTheDocument();
+    expect(screen.getByText(/四川一山幸会文化传播有限公司/)).toBeInTheDocument();
+    expect(screen.getByText(/无须购买生态产品/)).toBeInTheDocument();
+    expect(screen.getByText(/向在校家庭和有意了解学校的家庭介绍自己的教育理念/)).toBeInTheDocument();
+    const gallery = within(screen.getByRole('region', { name: '教师公益茶会相册' }));
+    const photos = gallery.getAllByRole('img');
+    expect(photos).toHaveLength(7);
+    expect(photos[0]).toHaveAccessibleName('成都天立国高教师茶会全员合照');
   });
 
   it('keeps FAQ answers collapsed until the question is opened', () => {

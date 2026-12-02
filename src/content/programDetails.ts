@@ -201,17 +201,17 @@ export const programFaqs: Record<ActionProgramId, ProgramFaqItem[]> = {
     },
     {
       question: text('营地结束后还能继续参与吗？', 'Can participation continue after camp?'),
-      answer: text('可以。伙伴可以根据自己的兴趣进入后续行动小组、家庭实践或新的线下共创，但不会被要求完成固定路径。', "Yes. Participants can choose an Action Group, activities with their families, or another in-person co-creation activity based on their interests. There is no required sequence."),
+      answer: text('可以。伙伴可以按兴趣加入日常行动计划，选择家庭实践或新的线下共创。', 'Yes. Participants can join the Everyday Action Plan and choose family practice or another in-person co-creation based on their interests.'),
     },
   ],
   'action-group': [
     {
-      question: text('必须先参加生活共创营吗？', 'Do I need to attend the Life Co-creation Camp first?'),
-      answer: text('行动小组主要承接营后形成的伙伴关系。若某一期向其他认同项目理念的伙伴开放，会在招募说明中单独写明。', 'The group primarily continues relationships formed through camp. If a cycle opens to other participants who share the project values, this is stated in the call for participants.'),
+      question: text('必须先参加生活共创营吗？', 'Do I need to attend the camp first?'),
+      answer: text('营后实践主要面向参加过营地的伙伴。茶生活计划的参与对象因活动而异，具体安排会在各期活动说明里公布。', 'Post-camp practice is primarily for camp participants. Eligibility for the Tea Life Initiative varies by activity and will be included in each announcement.'),
     },
     {
-      question: text('三个月中需要投入多少时间？', 'How much time does the three-month cycle require?'),
-      answer: text('每期会根据主题安排线上相遇、个人或家庭实践和一次阶段分享。具体频率会在周期开始前与伙伴共同确认。', "Each cycle includes online meetings, activities done individually or with family, and a session to share progress and reflect. Participants agree on the frequency before the cycle begins."),
+      question: text('营后三个月的实践需要投入多少时间？', 'How much time does the three-month follow-up after camp require?'),
+      answer: text('每期会根据主题安排线上相遇、个人或家庭实践和一次阶段分享。具体频率会在周期开始前与伙伴共同确认。', 'Each cycle includes online meetings, individual or family practice, and a stage reflection. The exact rhythm is confirmed with participants before the cycle begins.'),
     },
     {
       question: text('线上活动会有哪些形式？', 'What forms do the online sessions take?'),
@@ -223,7 +223,7 @@ export const programFaqs: Record<ActionProgramId, ProgramFaqItem[]> = {
     },
     {
       question: text('如果中途错过一次活动怎么办？', 'What happens if I miss a session?'),
-      answer: text('行动小组重视持续参与，也理解真实生活中的时间变化。伙伴可以通过记录、补充交流和后续实践重新接上进度。', 'The group values continuity while recognizing that schedules change. Participants can reconnect through notes, follow-up conversations, and later practice.'),
+      answer: text('可以看伙伴们的记录，也可以在下一次交流或实践时接着参与。', 'Read the group’s notes or rejoin at the next discussion or practice session.'),
     },
     {
       question: text('下一次线下共创如何发生？', 'How does the next in-person co-creation happen?'),

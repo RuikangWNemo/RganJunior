@@ -39,7 +39,7 @@ describe('ActionInquiry', () => {
     renderActionInquiry('/programs/inquiry?program=action-group');
 
     expect(screen.getByRole('heading', { name: '留下参与意向' })).toBeInTheDocument();
-    expect(screen.getByLabelText('感兴趣的项目')).toHaveTextContent('阿柑少年行动小组');
+    expect(screen.getByLabelText('感兴趣的项目')).toHaveTextContent('阿柑少年日常行动计划');
     expect(screen.getByRole('link', { name: '返回项目介绍' })).toHaveAttribute('href', '/programs/action-group');
     expect(screen.getByLabelText('预计参与时间')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '提交参与意向' })).toBeInTheDocument();
