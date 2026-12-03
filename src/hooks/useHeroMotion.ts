@@ -55,7 +55,25 @@ export function useHeroMotion(sectionRef: RefObject<HTMLElement | null>) {
   const currentPointerRef = useRef<PointerMotion>(DEFAULT_POINTER);
   const [pointer, setPointer] = useState<PointerMotion>(DEFAULT_POINTER);
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true,
+  );
+  const [inView, setInView] = useState(true);
+  const [pageVisible, setPageVisible] = useState(() => !document.hidden);
+  const isActive = inView && pageVisible;
+
+  useEffect(() => {
+    const syncVisibility = () => setPageVisible(!document.hidden);
+    document.addEventListener('visibilitychange', syncVisibility);
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
+      threshold: 0,
+    });
+    if (stageRef.current) observer.observe(stageRef.current);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', syncVisibility);
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) {
@@ -77,7 +95,7 @@ export function useHeroMotion(sectionRef: RefObject<HTMLElement | null>) {
   }, []);
 
   useEffect(() => {
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || !isActive) {
       targetPointerRef.current = DEFAULT_POINTER;
       currentPointerRef.current = DEFAULT_POINTER;
       setPointer(DEFAULT_POINTER);
@@ -110,7 +128,7 @@ export function useHeroMotion(sectionRef: RefObject<HTMLElement | null>) {
 
     frameId = window.requestAnimationFrame(animate);
     return () => window.cancelAnimationFrame(frameId);
-  }, [prefersReducedMotion]);
+  }, [prefersReducedMotion, isActive]);
 
   useEffect(() => {
     let frameId = 0;
@@ -213,6 +231,7 @@ export function useHeroMotion(sectionRef: RefObject<HTMLElement | null>) {
     handoffProgress,
     phase,
     prefersReducedMotion,
+    isActive,
     handlePointerMove,
     handlePointerLeave: resetPointer,
     handleTouchStart,

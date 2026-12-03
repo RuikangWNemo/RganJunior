@@ -11,6 +11,7 @@ vi.mock('@/hooks/useHeroMotion', () => ({
     expansionProgress: 0,
     handoffProgress: 0,
     prefersReducedMotion: false,
+    isActive: true,
     handlePointerMove: () => {},
     handlePointerLeave: () => {},
     handleTouchStart: () => {},
@@ -90,5 +91,40 @@ describe('HeroMascotStage community tooltip', () => {
 
     fireEvent.blur(communityLink);
     expect(communityLink).toHaveAttribute('data-tooltip-visible', 'false');
+  });
+
+  it('keeps action buttons outside the community link and supports switching and replay', () => {
+    renderMascotStage();
+    const tea = screen.getByRole('button', { name: '喝茶' });
+    expect(tea).toBeDisabled();
+    fireEvent.load(document.querySelector('.home-mascot-sprite')!);
+    expect(tea).toBeEnabled();
+    expect(tea.closest('a')).toBeNull();
+    fireEvent.click(tea);
+    expect(tea).toHaveAttribute('aria-pressed', 'true');
+    expect(document.querySelector('.home-mascot-art')).toHaveAttribute('data-action', 'tea');
+    fireEvent.click(screen.getByRole('button', { name: '冥想' }));
+    expect(tea).toHaveAttribute('aria-pressed', 'false');
+    expect(document.querySelector('.home-mascot-art')).toHaveAttribute('data-action', 'meditate');
+    expect(screen.getByRole('link', { name: '在新窗口进入阿柑少年社群' })).toHaveAttribute('target', '_blank');
+  });
+
+  it('falls back to the original mascot if loading fails and supports retry', () => {
+    renderMascotStage();
+    fireEvent.error(document.querySelector('.home-mascot-sprite')!);
+    expect(document.querySelector('.home-mascot-art')).toHaveAttribute('data-action', 'idle');
+    expect(screen.getByRole('button', { name: '喝茶' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: '重新加载小动作' }));
+    fireEvent.load(document.querySelector('.home-mascot-sprite')!);
+    expect(screen.getByRole('button', { name: '喝茶' })).toBeEnabled();
+  });
+
+  it('provides English action labels', () => {
+    localStorage.setItem('rgan-lang', 'en');
+    renderMascotStage();
+    expect(screen.getByRole('group', { name: 'Orange mascot actions' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sip tea' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Savour' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Breathe' })).toBeInTheDocument();
   });
 });
