@@ -1,3 +1,4 @@
+import { scrollToSection } from '@/lib/scrollToSection';
 import ParticipantRoster, { ParticipantPortrait } from '@/components/participants/ParticipantRoster';
 import { participants, participantPath } from '@/content/participants';
 import OptimizedImage from '@/components/OptimizedImage';
@@ -275,11 +276,9 @@ export default function About() {
   const scrollToChapter = useCallback((chapterId: AboutChapterId) => {
     chapterSelectionLockRef.current = Date.now() + CHAPTER_SELECTION_LOCK_MS;
     setActiveChapter(chapterId);
-    document.getElementById(chapterId)?.scrollIntoView({
-      behavior: reducedMotion ? 'auto' : 'smooth',
-      block: 'start',
-    });
-  }, [reducedMotion]);
+    const target = document.getElementById(chapterId);
+    if (target) scrollToSection(target);
+  }, []);
 
   useEffect(() => {
     const requestedId = readAboutChapterHash(location.hash);
@@ -320,10 +319,7 @@ export default function About() {
     return () => observer.disconnect();
   }, []);
 
-  const handleChapterSelect = useCallback((chapterId: AboutChapterId) => {
-    chapterSelectionLockRef.current = Date.now() + CHAPTER_SELECTION_LOCK_MS;
-    setActiveChapter(chapterId);
-  }, []);
+  const handleChapterSelect = scrollToChapter;
 
   return (
     <div className="about-v2-page pt-20">

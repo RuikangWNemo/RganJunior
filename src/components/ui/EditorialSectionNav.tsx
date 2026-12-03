@@ -45,8 +45,11 @@ export default function EditorialSectionNav<Id extends string>({
   }, [activeId, reducedMotion]);
 
   return (
+    <>
+    <div data-editorial-nav-anchor aria-hidden="true" />
     <nav
-      className="editorial-section-nav sticky top-16 z-30 md:top-20"
+      className="editorial-section-nav sticky z-30"
+      style={{ top: "var(--site-nav-height, 64px)" }}
       aria-label={ariaLabel}
     >
       <div ref={trackRef} className="editorial-section-nav__track">
@@ -60,7 +63,9 @@ export default function EditorialSectionNav<Id extends string>({
               data-editorial-section-id={item.id}
               data-active={isActive}
               aria-current={isActive ? "location" : undefined}
-              onClick={() => onSelect(item.id)}
+              onClick={(event) => {
+                if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onSelect(item.id);
+              }}
               className="editorial-section-nav__link"
             >
               <span>{item.label}</span>
@@ -86,5 +91,6 @@ export default function EditorialSectionNav<Id extends string>({
         })}
       </div>
     </nav>
+    </>
   );
 }

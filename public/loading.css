@@ -1,0 +1,19 @@
+.rgan-wait { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 24px; box-sizing: border-box; padding: 96px 24px; background: #f4f1e8; color: #325840; text-align: center; font: 14px/1.6 system-ui, sans-serif; }
+.rgan-wait__scene { display: grid; justify-items: center; gap: 16px; }
+.rgan-wait__mascot { display: block; width: 88px; height: 98px; animation: rgan-wait-float 2.8s ease-in-out infinite; }
+.rgan-wait__dots { display: flex; gap: 9px; }
+.rgan-wait__dots i { width: 5px; height: 5px; border-radius: 50%; background: #ce783e; animation: rgan-wait-dot 1.8s ease-in-out infinite; }
+.rgan-wait__dots i:nth-child(2) { animation-delay: .2s; }
+.rgan-wait__dots i:nth-child(3) { animation-delay: .4s; }
+.rgan-wait__label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rgan-wait__message { margin: 0; font: inherit; }
+.rgan-wait__actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 24px; }
+.rgan-wait__actions a, .rgan-wait__actions button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+.rgan-wait__actions :focus-visible { outline: 2px solid #ce783e; outline-offset: 4px; border-radius: 4px; }
+.rgan-wait__recovery { display: grid; gap: 8px; }
+.rgan-wait__recovery--delayed { visibility: hidden; animation: rgan-wait-recover 0s 12s forwards; }
+.rgan-wait[data-failed] .rgan-wait__mascot { animation: none; }
+@keyframes rgan-wait-float { 0%,100% { transform: translateY(3px) rotate(-3deg); } 50% { transform: translateY(-5px) rotate(3deg); } }
+@keyframes rgan-wait-dot { 0%,70%,100% { opacity: .25; transform: translateY(0); } 35% { opacity: .9; transform: translateY(-3px); } }
+@keyframes rgan-wait-recover { to { visibility: visible; } }
+@media (prefers-reduced-motion: reduce) { .rgan-wait__mascot, .rgan-wait__dots i { animation: none; } }

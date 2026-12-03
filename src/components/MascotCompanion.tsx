@@ -1,63 +1,44 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
-import mascotImg from '@/assets/mascot-full.png';
 import { BRAND, pickLocalized } from '@/lib/brand';
+import { useMascotActions } from '@/hooks/useMascotActions';
+import MascotVector from '@/components/home/MascotVector';
+import './MascotCompanion.css';
 
 export default function MascotCompanion() {
-  const [visible, setVisible] = useState(false);
-  const [bounce, setBounce] = useState(false);
-  const [tilt, setTilt] = useState(0);
-  const lastScrollY = useRef(0);
-  const tiltTimeout = useRef<ReturnType<typeof setTimeout>>();
+  const [visible, setVisible] = useState(() => window.scrollY > 300);
+  const [pageVisible, setPageVisible] = useState(() => !document.hidden);
+  const reducedMotion = useReducedMotion() === true;
   const { lang } = useLanguage();
   const mascotAlt = pickLocalized(BRAND.mascotAlt, lang);
+  const active = visible && pageVisible;
+  const { action, interact } = useMascotActions({ active, reducedMotion });
 
   useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      setVisible(y > 300);
-
-      // Tilt based on scroll direction
-      const delta = y - lastScrollY.current;
-      if (Math.abs(delta) > 5) {
-        setTilt(delta > 0 ? 8 : -8);
-        clearTimeout(tiltTimeout.current);
-        tiltTimeout.current = setTimeout(() => setTilt(0), 400);
-      }
-      lastScrollY.current = y;
-    };
+    const onScroll = () => setVisible(window.scrollY > 300);
+    const onVisibility = () => setPageVisible(!document.hidden);
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       window.removeEventListener('scroll', onScroll);
-      clearTimeout(tiltTimeout.current);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
 
-  const handleClick = () => {
-    setBounce(true);
-    setTimeout(() => setBounce(false), 600);
-  };
-
   return (
-    <div
-      className={`fixed bottom-6 right-6 z-40 cursor-pointer select-none transition-all duration-500 ease-out ${
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8 pointer-events-none'
-      }`}
-      onClick={handleClick}
+    <button
+      type="button"
+      className="mascot-companion"
+      data-visible={visible}
+      aria-label={lang === 'zh' ? '和阿柑玩一会儿' : 'Play with R-Gan'}
+      aria-hidden={!visible}
+      tabIndex={visible ? 0 : -1}
+      onClick={interact}
       title={mascotAlt}
     >
-      <img
-        src={mascotImg}
-        alt={mascotAlt}
-        className={`w-16 h-16 md:w-20 md:h-20 drop-shadow-lg transition-transform duration-400 ${
-          bounce ? 'animate-mascot-bounce' : ''
-        }`}
-        style={{
-          transform: `rotate(${tilt}deg)`,
-          transitionTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)',
-        }}
-        draggable={false}
-      />
-    </div>
+      <MascotVector action={action} active={active} reducedMotion={reducedMotion} label={mascotAlt} />
+    </button>
   );
 }

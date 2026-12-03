@@ -1,0 +1,430 @@
+.home-mascot-companion {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 26rem;
+}
+
+.home-mascot-interactive {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 45%;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: pan-y;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.home-mascot-interactive:active { transform: scale(0.985); }
+.home-mascot-interactive:focus-visible { outline: 2px solid #fff2d8; outline-offset: 6px; }
+.home-mascot-shell { display: block; }
+.home-mascot-vector {
+  --mascot-orange: hsl(var(--home-hero-orange, 20 82% 54%));
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.home-mascot-play-hint {
+  margin-top: -0.6rem;
+  color: #f4ead1ba;
+  font-family: var(--home-body-font);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  letter-spacing: .12em;
+}
+
+.home-mascot-dialogue-slot {
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  min-height: 5.5rem;
+  width: min(22rem, calc(100vw - 3rem));
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.home-mascot-speech {
+  position: relative;
+  z-index: 40;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 0.8rem 1.15rem;
+  border: 1px solid #e5dbbe;
+  border-radius: 1.35rem 1.35rem 1.35rem .35rem;
+  background: #faf4e5;
+  color: #214b37;
+  box-shadow: 0 3px 10px #102d2412, 0 12px 28px #102d2417;
+  font-family: var(--home-body-font);
+  font-size: .9375rem;
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px) scale(.98);
+  transform-origin: 50% 100%;
+  transition: opacity 180ms ease-out, transform 220ms cubic-bezier(.22,1,.36,1), visibility 180ms;
+}
+.home-mascot-speech::after {
+  content: '';
+  position: absolute;
+  left: 57%;
+  top: calc(100% - 6px);
+  width: 12px;
+  height: 12px;
+  border-right: 1px solid #e5dbbe;
+  border-bottom: 1px solid #e5dbbe;
+  background: #faf4e5;
+  transform: rotate(45deg);
+}
+.home-mascot-speech[data-visible='true'] {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Keep the existing orchard composition; scale its two subjects rather than the whole page. */
+.home-editorial.home-orchard-page .orchard-hero .home-hero-grid {
+  max-width: 1380px;
+  column-gap: clamp(36px, 4vw, 64px);
+  padding-top: clamp(100px, 12vh, 132px);
+  padding-bottom: clamp(120px, 17vh, 180px);
+}
+.home-editorial.home-orchard-page .orchard-hero .home-hero-mascot-stage { max-width: 26rem; }
+.home-editorial.home-orchard-page .orchard-hero .home-hero-title {
+  width: min(100%, 25rem);
+}
+.home-editorial.home-orchard-page .orchard-hero .home-hero-subtitle {
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  line-height: 1.3;
+}
+.home-editorial.home-orchard-page .orchard-hero .home-hero-intro__toggle {
+  font-size: 1.0625rem;
+  min-height: 48px;
+}
+.home-editorial.home-orchard-page .orchard-hero .home-hero-button {
+  min-height: 3.5rem;
+  padding-inline: 1.6rem;
+  font-size: 1.2rem;
+}
+
+@media (min-width: 1024px) {
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-grid {
+    grid-template-columns: minmax(320px, .7fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 1023px) {
+  .home-mascot-companion { max-width: 17rem; }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-mascot-stage { max-width: 17rem; }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-grid {
+    padding-top: 100px;
+    padding-bottom: 100px;
+    row-gap: 24px;
+  }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-title { width: min(100%, 22rem); }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-subtitle { font-size: 1.9rem; }
+}
+@media (max-width: 640px) {
+  .home-mascot-companion { max-width: clamp(12rem, 52vw, 14rem); }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-mascot-stage { max-width: none; }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-grid {
+    padding-top: 94px;
+    padding-bottom: 84px;
+    row-gap: 22px;
+  }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-title {
+    width: min(100%, 15.5rem);
+    top: 0;
+  }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-subtitle {
+    max-width: 100%;
+    font-size: clamp(1.35rem, 5.9vw, 1.6rem);
+    line-height: 1.35;
+  }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-subtitle__line { white-space: normal; }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-intro__toggle { font-size: .9rem; }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-actions {
+    max-width: 22rem;
+    margin-top: 1.1rem;
+  }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-button { min-height: 3.1rem; font-size: 1.15rem; }
+  .home-mascot-speech { max-width: 100%; font-size: .875rem; padding: .65rem .9rem; }
+  .home-mascot-play-hint { font-size: .75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-mascot-interactive, .home-mascot-speech { transition: none; }
+  .home-mascot-interactive:active { transform: none; }
+}
+
+/* Fluid subjects adapt to both viewport width and the available height. */
+.home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-mascot-companion {
+  max-width: clamp(18rem, min(30vw, 55svh), 29rem);
+}
+.home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-mascot-stage { max-width: 100%; }
+.home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-title {
+  width: min(100%, clamp(20rem, 32vw, 30rem));
+}
+.home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-subtitle {
+  font-size: clamp(1.7rem, min(3.15vw, 5.8svh), 3rem);
+}
+.home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-subtitle__line { white-space: normal; }
+.home-mascot-play-hint { display: block; margin-top: .3rem; letter-spacing: .06em; }
+@media (max-width: 1023px) {
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-mascot-companion {
+    max-width: clamp(10rem, min(52vw, 29svh), 20rem);
+  }
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-title {
+    width: min(100%, clamp(13rem, 65vw, 25rem));
+  }
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-subtitle {
+    font-size: clamp(1.2rem, min(5.6vw, 3.5svh), 2.1rem);
+  }
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid {
+    padding-top: clamp(140px, 18svh, 170px);
+    row-gap: clamp(12px, 2.5svh, 28px);
+    padding-bottom: clamp(36px, 7svh, 100px);
+  }
+}
+
+/* The flight rises 48 SVG units plus arm/leaf movement. Reserve space in flow,
+   proportional to the drawing width, for every action and language. */
+.home-mascot-companion .home-hero-mascot-stage {
+  box-sizing: border-box;
+  padding-top: 3.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  container-type: inline-size;
+}
+
+@media (min-width: 1024px) {
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid {
+    grid-template-columns: minmax(0, .832fr) minmax(0, 1fr);
+  }
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-mascot-companion {
+    max-width: clamp(25.2rem, min(42vw, 77svh), 40.6rem);
+  }
+}
+
+@media (max-width: 1023px) {
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 88px;
+  }
+}
+
+/* Shrink the drawing itself by 15%, keeping a separate lane for its dialogue. */
+.home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-mascot-stage {
+  width: 85%;
+}
+.home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-mascot-wrap {
+  align-self: start;
+}
+.home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-subtitle--en {
+  font-size: clamp(1.4rem, min(2.65vw, 4.9svh), 2.55rem);
+  line-height: 1.4;
+}
+@media (min-width: 1024px) {
+  .home-mascot-companion .home-hero-mascot-stage { align-self: flex-start; }
+}
+@media (max-width: 1023px) {
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-subtitle--en {
+    font-size: clamp(1.05rem, min(4.75vw, 3svh), 1.8rem);
+  }
+}
+
+/* Device-specific balance: a fuller mobile character, a quieter desktop figure. */
+@media (min-width: 1024px) {
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-mascot-stage {
+    width: 75%;
+  }
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-mascot-wrap {
+    margin-top: -1rem;
+  }
+}
+@media (max-width: 1023px) {
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-mascot-stage {
+    width: 100%;
+  }
+  .home-mascot-play-hint { display: none; }
+}
+
+/* Dialogue lives below the character and travels gently with its action. */
+.home-mascot-dialogue-slot {
+  margin-top: .5rem;
+  animation-timing-function: cubic-bezier(.42, 0, .28, 1);
+}
+.home-mascot-speech {
+  background: linear-gradient(145deg, #fffaf0d9, #edf2e3ad);
+  border-color: #ffffff80;
+  border-radius: 1.1rem;
+  -webkit-backdrop-filter: blur(16px) saturate(125%);
+  backdrop-filter: blur(16px) saturate(125%);
+  box-shadow: inset 0 1px 0 #ffffff80, 0 8px 24px #102d2420;
+}
+.home-mascot-speech::after { display: none; }
+.home-mascot-dialogue-slot[data-action='fly'] { animation-name: mascot-dialogue-flight; }
+.home-mascot-dialogue-slot[data-action='meditate'] { animation-name: mascot-dialogue-meditate; }
+@keyframes mascot-dialogue-flight {
+  0%, 100% { transform: translateY(0); }
+  16% { transform: translateY(1cqw); }
+  38% { transform: translateY(-5cqw); }
+  58% { transform: translateY(-6cqw); }
+  78% { transform: translateY(-2cqw); }
+}
+@keyframes mascot-dialogue-meditate {
+  0%, 100% { transform: translateY(0); }
+  16%, 78% { transform: translateY(-.5cqw); }
+  38%, 58% { transform: translateY(-2cqw); }
+}
+@media (max-width: 1023px) {
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid {
+    align-content: start;
+    padding-top: 72px;
+    padding-bottom: 32px;
+    row-gap: 10px;
+  }
+  .home-mascot-companion .home-hero-mascot-stage { padding-top: 2rem; }
+  .home-mascot-dialogue-slot { min-height: 4.75rem; }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-copy { top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-mascot-dialogue-slot { animation: none; }
+}
+
+/* Give the size-contained animation stage an explicit grid width. */
+.home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-mascot-wrap {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Upper dialogue keeps the rounded glass shape and reserves flight clearance. */
+.home-mascot-companion .home-hero-mascot-stage { padding-top: 0; }
+.home-mascot-dialogue-slot {
+  min-height: 4rem;
+  margin-top: 0;
+  margin-bottom: calc(8cqw + 12px);
+  align-items: end;
+}
+@media (min-width: 1024px) {
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-mascot-stage {
+    width: 82%;
+  }
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-mascot-wrap {
+    margin-top: -2rem;
+    left: 28px;
+  }
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-copy {
+    top: -24px;
+  }
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-title {
+    width: min(100%, clamp(18rem, 28vw, 27rem));
+  }
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-subtitle {
+    font-size: clamp(1.45rem, min(2.65vw, 4.9svh), 2.55rem);
+  }
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-subtitle--en {
+    font-size: clamp(1.25rem, min(2.3vw, 4.2svh), 2.2rem);
+  }
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-intro__toggle {
+    font-size: 1rem;
+  }
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-button {
+    font-size: 1.125rem;
+    padding-inline: 1.4rem;
+  }
+}
+
+/* Final optical alignment: a compact mobile lead and a slightly inset desktop mark. */
+@media (max-width: 1023px) {
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-copy {
+    margin-top: -20px;
+  }
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-intro__toggle {
+    font-size: clamp(.7rem, 3.1vw, .8125rem);
+    white-space: nowrap;
+    gap: .35rem;
+    padding-inline: .25rem;
+  }
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-subtitle {
+    margin-top: .7rem;
+  }
+}
+@media (min-width: 1024px) {
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-title {
+    position: relative;
+    left: -12px;
+    top: 12px;
+    margin-bottom: 12px;
+  }
+}
+
+/* Speech stays a small, readable bubble; content crossfades in the same cell. */
+.home-mascot-speech { background: #faf6e9f5; border: 1px solid #e8dfc7; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.home-mascot-speech::after { display: block; background: #faf6e9; border-color: #e8dfc7; width: 10px; height: 10px; }
+/* One SVG outline prevents seams and doubled alpha where the tail meets the bubble. */
+.home-hero-mascot-wrap .home-mascot-speech {
+  background: transparent;
+  border: 0;
+  color: #faf6e9;
+  box-shadow: none;
+}
+.home-hero-mascot-wrap .home-mascot-speech::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -10px;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/brand/mascot-speech.svg') center / 100% 100% no-repeat;
+}
+.home-hero-mascot-wrap .home-mascot-speech::after { display: none; }
+.mascot-dialogue-text { display: grid; }
+.mascot-dialogue-text > span { grid-area: 1 / 1; }
+.mascot-dialogue-text__out::before { content: attr(data-text); }
+.mascot-dialogue-text__out { animation: mascot-line-out 180ms ease-in both; }
+.mascot-dialogue-text__in { animation: mascot-line-in 300ms ease-out both; }
+@keyframes mascot-line-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes mascot-line-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+.mascot-dialogue-text[data-reduced='true'] > span { animation: none; }
+.orchard-pointer-layer { position: absolute; inset: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .mascot-dialogue-text > span { animation: none; } }
+
+@media (min-width: 1024px) {
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid {
+    min-height: 100svh;
+    padding-block: max(88px, 10svh);
+    align-items: center;
+    align-content: center;
+  }
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-copy {
+    position: relative;
+    left: clamp(-112px, -8vw, -72px);
+    top: 0;
+    margin-block: 0;
+    width: 100%;
+    text-align: left;
+    align-self: center;
+  }
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-title {
+    left: 0; top: 0; margin-left: 0; margin-right: 0;
+  }
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-actions {
+    justify-content: flex-start; align-self: flex-start;
+  }
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-mascot-wrap {
+    align-self: center; margin-top: 0;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .home-editorial.home-orchard-page section.orchard-hero .home-hero-grid .home-hero-mascot-stage { width: 72%; }
+}

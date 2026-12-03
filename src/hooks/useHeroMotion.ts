@@ -2,6 +2,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type RefObject,
   type TouchEvent as ReactTouchEvent,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -49,13 +50,34 @@ function hasPointerChanged(current: PointerMotion, next: PointerMotion) {
   );
 }
 
-export function useHeroMotion(sectionRef: RefObject<HTMLElement | null>) {
+export function useHeroMotion(sectionRef: RefObject<HTMLElement | null>, trackScroll = true) {
   const stageRef = useRef<HTMLDivElement>(null);
   const targetPointerRef = useRef<PointerMotion>(DEFAULT_POINTER);
   const currentPointerRef = useRef<PointerMotion>(DEFAULT_POINTER);
+  const wakePointerRef = useRef<() => void>(() => {});
   const [pointer, setPointer] = useState<PointerMotion>(DEFAULT_POINTER);
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true,
+  );
+  const [inView, setInView] = useState(true);
+  const [pageVisible, setPageVisible] = useState(() => !document.hidden);
+  const isActive = inView && pageVisible;
+
+  useEffect(() => {
+    const syncVisibility = () => setPageVisible(!document.hidden);
+    document.addEventListener('visibilitychange', syncVisibility);
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
+      threshold: 0,
+    });
+    // Observe the stable section, not the animated mascot crossing its own boundary.
+    const visibilityTarget = sectionRef.current ?? stageRef.current;
+    if (visibilityTarget) observer.observe(visibilityTarget);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', syncVisibility);
+    };
+  }, [sectionRef]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) {
@@ -77,7 +99,15 @@ export function useHeroMotion(sectionRef: RefObject<HTMLElement | null>) {
   }, []);
 
   useEffect(() => {
-    if (prefersReducedMotion) {
+    const layers = Array.from(sectionRef.current?.querySelectorAll<HTMLElement>('[data-pointer-depth]') ?? []);
+    const moveLayers = (x: number, y: number) => {
+      for (const layer of layers) {
+        const depth = Number(layer.dataset.pointerDepth) || 0;
+        layer.style.transform = `translate3d(${(x / 14 * depth).toFixed(2)}px, ${(y / 12 * depth * .65).toFixed(2)}px, 0)`;
+      }
+    };
+    if (prefersReducedMotion || !isActive) {
+      moveLayers(0, 0);
       targetPointerRef.current = DEFAULT_POINTER;
       currentPointerRef.current = DEFAULT_POINTER;
       setPointer(DEFAULT_POINTER);
@@ -103,16 +133,26 @@ export function useHeroMotion(sectionRef: RefObject<HTMLElement | null>) {
       if (hasPointerChanged(current, next)) {
         currentPointerRef.current = next;
         setPointer(next);
+        moveLayers(next.x, next.y);
+        frameId = window.requestAnimationFrame(animate);
+      } else {
+        frameId = 0;
       }
-
-      frameId = window.requestAnimationFrame(animate);
     };
 
-    frameId = window.requestAnimationFrame(animate);
-    return () => window.cancelAnimationFrame(frameId);
-  }, [prefersReducedMotion]);
+    // Pointer interpolation sleeps once settled; no perpetual React render loop.
+    wakePointerRef.current = () => {
+      if (!frameId) frameId = window.requestAnimationFrame(animate);
+    };
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      wakePointerRef.current = () => {};
+      moveLayers(0, 0);
+    };
+  }, [prefersReducedMotion, isActive, sectionRef]);
 
   useEffect(() => {
+    if (!trackScroll) return;
     let frameId = 0;
 
     const updateScrollProgress = () => {
@@ -146,14 +186,16 @@ export function useHeroMotion(sectionRef: RefObject<HTMLElement | null>) {
       window.removeEventListener('resize', scheduleUpdate);
       window.cancelAnimationFrame(frameId);
     };
-  }, [sectionRef]);
+  }, [sectionRef, trackScroll]);
 
-  const setPointerFromClientPosition = (clientX: number, clientY: number) => {
-    if (prefersReducedMotion || !stageRef.current) {
+  const setPointerFromClientPosition = useCallback((clientX: number, clientY: number) => {
+    if (prefersReducedMotion || !isActive || !stageRef.current) {
       return;
     }
 
-    const rect = stageRef.current.getBoundingClientRect();
+    // Normalize across the entire homepage, so motion does not saturate beyond the mascot.
+    const surface = sectionRef.current?.classList.contains('orchard-hero') ? sectionRef.current : stageRef.current;
+    const rect = surface.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;
     const normalizedX = clamp((clientX - centerX) / (rect.width / 2), -1, 1);
@@ -168,11 +210,27 @@ export function useHeroMotion(sectionRef: RefObject<HTMLElement | null>) {
       glowY: 38 + normalizedY * 8,
       active: true,
     };
-  };
+    wakePointerRef.current();
+  }, [prefersReducedMotion, isActive, sectionRef]);
 
-  const resetPointer = () => {
+  const resetPointer = useCallback(() => {
     targetPointerRef.current = DEFAULT_POINTER;
-  };
+    wakePointerRef.current();
+  }, []);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || prefersReducedMotion || !isActive) return;
+    const move = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse') setPointerFromClientPosition(event.clientX, event.clientY);
+    };
+    section.addEventListener('pointermove', move, { passive: true });
+    section.addEventListener('pointerleave', resetPointer);
+    return () => {
+      section.removeEventListener('pointermove', move);
+      section.removeEventListener('pointerleave', resetPointer);
+    };
+  }, [sectionRef, prefersReducedMotion, isActive, setPointerFromClientPosition, resetPointer]);
 
   const handlePointerMove = (event: ReactMouseEvent<HTMLDivElement>) => {
     setPointerFromClientPosition(event.clientX, event.clientY);
@@ -213,6 +271,7 @@ export function useHeroMotion(sectionRef: RefObject<HTMLElement | null>) {
     handoffProgress,
     phase,
     prefersReducedMotion,
+    isActive,
     handlePointerMove,
     handlePointerLeave: resetPointer,
     handleTouchStart,

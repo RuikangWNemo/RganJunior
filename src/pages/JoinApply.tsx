@@ -2,7 +2,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Mail, Sprout } from 'lucide-react';
 import JoinApplicationForm from '@/components/join/JoinApplicationForm';
 import { Button } from '@/components/ui/button';
-import mascotWide from '@/assets/mascot-wide.png';
+import InteractiveMascot from '@/components/mascot/InteractiveMascot';
 import { joinAudiences, type JoinAudienceId } from '@/content/siteContent';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { CONTACT_EMAIL, pickLocalized } from '@/lib/brand';
@@ -67,17 +67,8 @@ export default function JoinApply() {
               </div>
             </div>
 
-            <div className="join-apply-mascot-wrap" aria-hidden="true">
-              <div className="join-apply-speech">
-                {t('很高兴认识你，慢慢写。', 'So glad to meet you. Take your time.')}
-              </div>
-              <img
-                src={mascotWide}
-                alt=""
-                width={1125}
-                height={705}
-                className="join-apply-mascot h-auto w-full select-none"
-              />
+            <div className="join-apply-mascot-wrap">
+              <InteractiveMascot />
             </div>
           </div>
         </div>

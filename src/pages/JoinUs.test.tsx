@@ -51,7 +51,7 @@ describe('JoinUs', () => {
     expect(container.querySelector('.join-editorial-guide__prompt-arc textPath')).toHaveTextContent(
       '如果你想把好奇心带进山野，就来找我。'
     );
-    expect(screen.getByRole('status')).toHaveTextContent('如果你想把好奇心带进山野，就来找我。');
+    expect(screen.getByRole('status', { name: '' })).toHaveTextContent('如果你想把好奇心带进山野，就来找我。');
     expect(screen.queryByText('R-Gan Junior MARGIN NOTE')).not.toBeInTheDocument();
 
     expect(container.querySelector('.join-island-lanyard-layer')).not.toBeInTheDocument();
@@ -191,19 +191,19 @@ describe('JoinUs', () => {
     vi.useFakeTimers();
     const { unmount } = renderJoinUs();
 
-    expect(screen.getByRole('status')).toHaveTextContent('如果你想把好奇心带进山野，就来找我。');
+    expect(screen.getByRole('status', { name: '' })).toHaveTextContent('如果你想把好奇心带进山野，就来找我。');
 
     act(() => {
       vi.advanceTimersByTime(6500);
     });
-    expect(screen.getByRole('status')).toHaveTextContent('不知道自己适合哪一种？先聊聊也可以。');
+    expect(screen.getByRole('status', { name: '' })).toHaveTextContent('不知道自己适合哪一种？先聊聊也可以。');
 
     fireEvent.click(screen.getByRole('button', { name: '向阿柑提问' }));
     fireEvent.click(screen.getByRole('button', { name: /我想去真实世界看看/ }));
     act(() => {
       vi.advanceTimersByTime(13000);
     });
-    expect(screen.getByRole('status')).toHaveTextContent('不知道自己适合哪一种？先聊聊也可以。');
+    expect(screen.getByRole('status', { name: '' })).toHaveTextContent('不知道自己适合哪一种？先聊聊也可以。');
 
     unmount();
   });

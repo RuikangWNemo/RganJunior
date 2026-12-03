@@ -273,14 +273,7 @@ export default function JoinUs() {
       className="join-editorial-mascot-controls absolute inset-0 z-20"
       data-open={guideOpen}
     >
-      <button
-        type="button"
-        onClick={toggleGuide}
-        className="join-editorial-mascot-hit cursor-target pointer-events-auto absolute z-10 rounded-[48%] outline-none focus-visible:ring-4 focus-visible:ring-[#ffb17f]"
-        aria-label={t('向阿柑提问', 'Ask R-Gan Junior')}
-        aria-expanded={guideOpen}
-        aria-controls="join-mascot-guide"
-      />
+
 
       <div className="join-editorial-guide pointer-events-auto absolute z-20">
         <motion.svg
@@ -323,6 +316,7 @@ export default function JoinUs() {
         <button
           type="button"
           onClick={toggleGuide}
+          aria-label={t('向阿柑提问', 'Ask R-Gan Junior')}
           className="join-editorial-guide__note cursor-target outline-none focus-visible:ring-2 focus-visible:ring-[#ffb17f] focus-visible:ring-offset-4 focus-visible:ring-offset-forest"
           aria-expanded={guideOpen}
           aria-controls="join-mascot-guide"

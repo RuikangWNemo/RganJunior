@@ -1,0 +1,28 @@
+import { act, renderHook } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { useMascotStory } from './useMascotStory';
+import type { MascotAction } from './useMascotActions';
+beforeEach(() => { vi.useFakeTimers({ toFake: ['setTimeout','clearTimeout','performance'] }); });
+afterEach(() => vi.useRealTimers());
+it('tells three paragraphs during flight, pauses offscreen and cleans up', () => {
+  const props = { action: 'fly' as MascotAction | null, run: 1, active: true };
+  const { result, rerender, unmount } = renderHook(p => useMascotStory(p.action,p.run,p.active), { initialProps: props });
+  const first = result.current;
+  expect(first?.zh).toBeTruthy();
+  act(() => vi.advanceTimersByTime(1000));
+  rerender({ ...props, active: false });
+  act(() => vi.advanceTimersByTime(60000));
+  expect(result.current).toBe(first);
+  rerender(props);
+  act(() => vi.advanceTimersByTime(2500));
+  const second = result.current;
+  expect(second).not.toBe(first);
+  act(() => vi.advanceTimersByTime(3499));
+  expect(result.current).toBe(second);
+  act(() => vi.advanceTimersByTime(1));
+  expect(result.current).not.toBe(second);
+  rerender({ ...props, action: null });
+  expect(result.current).toBeNull();
+  unmount();
+  expect(vi.getTimerCount()).toBe(0);
+});

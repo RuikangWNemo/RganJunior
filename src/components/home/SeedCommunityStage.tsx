@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import mascotWide from '@/assets/mascot-wide.png';
+import InteractiveMascot from '@/components/mascot/InteractiveMascot';
 import { cn } from '@/lib/utils';
 
 type SeedCommunityStageVariant = 'home' | 'join';
@@ -93,17 +93,8 @@ export default function SeedCommunityStage({
                 : 'right-[-7rem] w-[31rem] sm:right-[-4rem] sm:w-[37rem] lg:right-[-9rem] lg:w-[48rem] xl:right-[-6rem] xl:w-[50rem]',
               mascotClassName
             )}
-            aria-hidden={mascotOverlay ? undefined : true}
           >
-            <img
-              src={mascotWide}
-              alt=""
-              width={1125}
-              height={705}
-              loading="lazy"
-              decoding="async"
-              className="h-auto w-full select-none"
-            />
+            <InteractiveMascot className="seed-mascot-interaction" />
             {mascotOverlay}
           </motion.div>
         </div>

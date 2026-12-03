@@ -1,0 +1,228 @@
+.home-editorial .home-hero-section.orchard-hero {
+  background: #245b46;
+}
+
+.home-editorial.home-orchard-page { overflow: clip; }
+.orchard-runway { height: calc(var(--orchard-height, 100svh) + 60svh); position: relative; }
+.home-editorial .orchard-runway .orchard-hero {
+  position: sticky;
+  top: 0;
+  /* Keep the sticky scene in a stable compositor layer while content covers it. */
+  isolation: isolate;
+  --orchard-progress: 0;
+  --orchard-copy-opacity: 1;
+  --orchard-mascot-opacity: 1;
+  --orchard-copy-y: 0px;
+  --orchard-mascot-y: 0px;
+  --orchard-field-y: 0px;
+  --orchard-branch-y: 0px;
+}
+
+/* 下一屏如纸页从田野上覆盖；保留浏览器原生滚动与返回行为。 */
+.orchard-content {
+  position: relative;
+  z-index: 20;
+  margin-top: -60svh;
+  background: hsl(var(--home-paper));
+  border-radius: clamp(24px, 4vw, 56px) clamp(24px, 4vw, 56px) 0 0;
+  isolation: isolate;
+  box-shadow: 0 -18px 48px #102e2518;
+}
+.home-editorial.home-orchard-page .orchard-hero .home-hero-copy {
+  transform: translate3d(0, var(--orchard-copy-y), 0);
+  opacity: var(--orchard-copy-opacity);
+}
+.home-editorial.home-orchard-page .orchard-hero .home-hero-mascot-wrap {
+  transform: translate3d(0, var(--orchard-mascot-y), 0) rotate(calc(var(--orchard-progress) * -7deg));
+  opacity: var(--orchard-mascot-opacity);
+  transform-origin: 50% 75%;
+}
+
+.orchard-backdrop {
+  --orchard-x: 0;
+  --orchard-y: 0;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.orchard-backdrop__landscape,
+.orchard-backdrop__paper {
+  position: absolute;
+  inset: -3%;
+  width: 106%;
+  height: 106%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center 62%;
+  transform: translate3d(calc(var(--orchard-x) * -9px), calc(var(--orchard-y) * -6px + var(--orchard-field-y)), 0) scale(calc(1 + var(--orchard-progress) * .09));
+}
+.orchard-backdrop__paper {
+  transform: none;
+}
+.orchard-backdrop__landscape { transform-origin: 50% 100%; }
+
+.orchard-backdrop__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #183e3030, transparent 25%, #153d2e12 75%, #173f3026),
+    radial-gradient(ellipse at 65% 42%, #204f3e85, #204f3e30 45%, transparent 70%);
+}
+
+/* 光与近处枝叶采用不同位移幅度，形成轻微景深，文字始终不动。 */
+.orchard-backdrop__light {
+  position: absolute;
+  inset: -15%;
+  background: radial-gradient(ellipse at 27% 44%, #eedba61c, transparent 45%);
+  transform: translate3d(calc(var(--orchard-x) * 35px), calc(var(--orchard-y) * 20px), 0);
+}
+
+.orchard-backdrop__twig {
+  position: absolute;
+  bottom: -1%;
+  left: -38px;
+  width: clamp(140px, 16vw, 230px);
+  height: auto;
+  opacity: .78;
+  transform-origin: 12% 88%;
+  transform: translate3d(calc(var(--orchard-x) * 18px), calc(var(--orchard-y) * 10px + var(--orchard-branch-y)), 0) rotate(calc(-12deg + var(--orchard-x) * 3deg - var(--orchard-progress) * 15deg));
+}
+
+.orchard-backdrop__canopy,
+.orchard-backdrop__edge {
+  position: absolute;
+  height: auto;
+  width: clamp(240px, 30vw, 470px);
+  transform-origin: 50% 50%;
+  opacity: .84;
+}
+.orchard-backdrop__canopy {
+  left: -65px;
+  top: -80px;
+  transform: translate3d(calc(var(--orchard-x) * 15px), calc(var(--orchard-y) * 12px + var(--orchard-branch-y)), 0) rotate(calc(90deg + var(--orchard-progress) * 16deg + var(--orchard-x) * 2deg));
+}
+.orchard-backdrop__edge {
+  width: clamp(190px, 22vw, 340px);
+  right: -28px;
+  top: 18%;
+  transform-origin: 100% 10%;
+  transform: translate3d(calc(var(--orchard-x) * -22px), calc(var(--orchard-y) * 10px + var(--orchard-branch-y) * .65), 0) rotate(calc(8deg - var(--orchard-progress) * 8deg));
+}
+
+.orchard-backdrop__ground {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 9%;
+  background: linear-gradient(transparent, #183d2d55);
+}
+
+.home-editorial.home-orchard-page .orchard-hero .home-hero-grid {
+  transform: none;
+  max-width: 1250px;
+  padding-bottom: clamp(160px, 22vh, 220px);
+  padding-top: clamp(88px, 11vh, 120px);
+  column-gap: clamp(40px, 6vw, 90px);
+}
+
+.home-editorial.home-orchard-page .orchard-hero .home-hero-mascot-stage {
+  max-width: 19rem;
+}
+
+.home-editorial.home-orchard-page .orchard-hero .home-hero-subtitle,
+.home-editorial.home-orchard-page .orchard-hero .home-hero-body {
+  color: #f1ecdc;
+}
+
+.home-editorial.home-orchard-page .orchard-hero .home-hero-body {
+  font-size: 1rem;
+  max-width: 38rem;
+  line-height: 1.9;
+}
+
+.home-editorial.home-orchard-page .orchard-hero .hero-mascot-arc,
+.home-editorial.home-orchard-page .orchard-hero .hero-mascot-dot {
+  opacity: 0 !important;
+}
+
+@media (min-width: 768px) {
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-grid {
+    grid-template-columns: minmax(180px, .48fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-grid {
+    padding-top: 88px;
+    padding-bottom: 145px;
+    grid-template-rows: auto auto;
+    align-content: center;
+    row-gap: 26px;
+  }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-mascot-stage { max-width: 13rem; }
+  .orchard-backdrop__landscape { object-position: 45% center; }
+  .orchard-backdrop__twig { width: 180px; bottom: 0; opacity: .5; }
+}
+
+@media (max-width: 640px) {
+  .orchard-backdrop__canopy { width: 220px; left: -90px; top: -65px; }
+  .orchard-backdrop__edge { width: 170px; right: -120px; top: 25%; opacity: .5; }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-grid {
+    padding-top: 80px;
+    padding-bottom: 125px;
+    row-gap: 28px;
+  }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-mascot-stage { max-width: 12.5rem; }
+  .orchard-backdrop__landscape { object-position: 38% center; }
+  .orchard-backdrop__shade { background: #183f3038; }
+  .orchard-backdrop__twig { width: 140px; left: -40px; bottom: -10px; opacity: .55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orchard-runway { height: auto; }
+  .home-editorial .orchard-runway .orchard-hero { position: relative; }
+  .orchard-content { margin-top: 0; }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-copy,
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-mascot-wrap { transform: none; opacity: 1; }
+  .orchard-backdrop__landscape,
+  .orchard-backdrop__paper,
+  .orchard-backdrop__light { transform: none; }
+  .orchard-backdrop__twig { transform: rotate(-12deg); }
+}
+
+/* Keep the requested scale in layout rather than scaling text into its neighbours. */
+.home-editorial.home-orchard-page .orchard-hero .home-hero-title { width: min(100%, 25.5rem); }
+.home-editorial.home-orchard-page .orchard-hero .home-hero-subtitle { font-size: 2.8125rem; }
+.home-editorial.home-orchard-page .orchard-hero .home-hero-intro__toggle { font-size: 1.171875rem; }
+.home-editorial.home-orchard-page .orchard-hero .home-hero-button { font-size: 1.40625rem; }
+.home-editorial.home-orchard-page .orchard-hero .home-hero-copy { position: relative; left: 12px; top: 20px; width: calc(100% - 12px); }
+.home-editorial.home-orchard-page .orchard-hero .home-hero-mascot-wrap { position: relative; left: 16px; }
+.home-editorial.home-orchard-page .orchard-hero .hero-mascot-halo { display: none; }
+.home-editorial.home-orchard-page .orchard-hero .home-mascot-companion { max-width: 19rem; }
+@media (min-width: 768px) and (max-width: 1100px) {
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-grid { column-gap: 28px; padding-inline: 32px; }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-subtitle { font-size: clamp(1.8rem, 3.5vw, 2.8125rem); }
+}
+@media (max-width: 767px) {
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-copy { left: 4px; top: 12px; width: calc(100% - 8px); }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-mascot-wrap { left: 8px; }
+  .home-editorial.home-orchard-page .orchard-hero .home-mascot-companion { max-width: 12.5rem; }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-title { width: min(100%, 15.5rem); }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-subtitle { font-size: clamp(1.35rem, 6.85vw, 1.675rem); max-width: 100%; }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-subtitle__line { white-space: normal; }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-button { font-size: 1.25rem; }
+  .home-editorial.home-orchard-page .orchard-hero .home-hero-intro__toggle { font-size: 1.015625rem; }
+  .orchard-backdrop__edge { right: -65px; top: 23%; }
+}
+
+/* Opaque paper remains in normal flow; never clip one page-sized composited layer. */
+.orchard-content > :first-child {
+  border-radius: inherit;
+  background-color: hsl(var(--background));
+}
+.home-orchard-page { overflow-anchor: none; }
+
+/* Stationary scenery avoids repainting the full backdrop under glass on input. */
+.orchard-backdrop__landscape { transform: none; }
+.orchard-backdrop__paper { inset: 0; width: 100%; height: 100%; }

@@ -1,0 +1,63 @@
+:root { --site-nav-height: 72px; }
+/* 半透明底色保留页面光影，细高光与柔和阴影勾勒玻璃边缘。 */
+nav.site-glass-nav {
+  isolation: isolate;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+nav.site-glass-nav[data-home='true'] { --nav-glass-progress: 0; }
+/* 顶部完全通透；滚动时只让玻璃图层渐显，不遮挡首屏。 */
+nav.site-glass-nav::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: rgb(247 245 237 / .8);
+  border-bottom: 1px solid rgb(255 255 255 / .42);
+  box-shadow: 0 4px 24px rgb(19 45 34 / .045);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  backdrop-filter: blur(22px) saturate(135%);
+  opacity: var(--nav-glass-progress, 1);
+}
+nav.site-glass-nav > .container { height: var(--site-nav-height); }
+nav.site-glass-nav [role='menu'] {
+  background: rgb(247 245 237 / .9);
+  border: 1px solid rgb(255 255 255 / .6);
+  box-shadow: 0 12px 36px rgb(20 47 34 / .12);
+  -webkit-backdrop-filter: blur(24px) saturate(130%);
+  backdrop-filter: blur(24px) saturate(130%);
+}
+.site-glass-drawer {
+  background: rgb(246 243 232 / .8);
+  border-left: 1px solid rgb(255 255 255 / .62);
+  box-shadow: -16px 0 60px rgb(14 36 27 / .14), 1px 0 0 rgb(255 255 255 / .3) inset;
+  -webkit-backdrop-filter: blur(28px) saturate(135%);
+  backdrop-filter: blur(28px) saturate(135%);
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+.site-glass-drawer__header { min-height: 44px; }
+.site-glass-drawer__links > div > button {
+  min-height: 58px;
+  font-family: var(--font-handwriting-serif);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: .035em;
+  border-bottom-color: rgb(31 68 48 / .1);
+}
+.site-glass-drawer__links > div > button[aria-current='page'] {
+  color: hsl(var(--primary));
+  font-weight: 600;
+}
+@media (max-width: 767px) {
+  :root { --site-nav-height: 64px; }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  nav.site-glass-nav::before, .site-glass-drawer { background: rgb(247 245 237 / .97); }
+}
+@media (prefers-reduced-motion: reduce) {
+  nav.site-glass-nav { transition: none; }
+}

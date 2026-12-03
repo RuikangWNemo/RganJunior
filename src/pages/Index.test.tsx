@@ -40,7 +40,7 @@ describe('homepage editorial refresh', () => {
     );
     expect(heroSubtitle?.querySelectorAll('.home-hero-subtitle__line')[1]).toHaveTextContent('长出内在的力量');
     expect(screen.getByRole('heading', { level: 2, name: '近期活动' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /放大照片/ })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /放大照片/ })).toHaveLength(26);
     expect(screen.getByRole('heading', { level: 2, name: '我们相信什么' })).toBeInTheDocument();
     expect(screen.queryByText('身体力行')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: '我们的项目' })).toBeInTheDocument();
@@ -85,6 +85,16 @@ describe('homepage editorial refresh', () => {
     expect(screen.getByRole('link', { name: '青少年研究计划：查看项目详情' })).toHaveAttribute('href', '/programs/public-projects');
     expect(screen.getByRole('link', { name: '阅读 Nate 的发起人故事' })).toHaveAttribute('href', '/story');
     expect(screen.getByRole('link', { name: '进入加入入口' })).toHaveAttribute('href', '/join');
+  });
+
+  it('opens activity photos without a magnifier badge and closes the lightbox', () => {
+    renderIndex();
+    const photo = screen.getByRole('button', { name: '放大照片：成都天立国高教师茶会全员合照' });
+    expect(photo.querySelector('svg')).toBeNull();
+    fireEvent.click(photo);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '关闭大图' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('keeps program image loading independent of the activity gallery', () => {

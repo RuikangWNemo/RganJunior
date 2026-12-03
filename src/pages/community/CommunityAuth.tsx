@@ -3,14 +3,13 @@ import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { ArrowLeft, ArrowRight, Check, KeyRound, Link2, Mail, Orbit, RefreshCw, ShieldCheck } from 'lucide-react';
 import { Navigate, useNavigate } from 'react-router-dom';
 
-import mascotFull from '@/assets/mascot-full.png';
+import InteractiveMascot from '@/components/mascot/InteractiveMascot';
 import CommunityPasswordFields from '@/components/community/CommunityPasswordFields';
 import CommunityPasswordInput from '@/components/community/CommunityPasswordInput';
 import CommunityProcessSteps from '@/components/community/CommunityProcessSteps';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { BRAND, pickLocalized } from '@/lib/brand';
 import { isManualGuardianFlow } from '@/lib/guardianFlow';
 import { isValidNewPassword } from '@/lib/passwordValidation';
 import {
@@ -110,7 +109,6 @@ export default function CommunityAuth() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const mascotAlt = pickLocalized(BRAND.mascotAlt, lang);
 
   useEffect(() => {
     setError(null);
@@ -352,11 +350,9 @@ export default function CommunityAuth() {
 
           <CommunityPrinciples lang={lang} className="relative z-10 mt-12 hidden max-w-xl lg:mt-16 lg:block" />
 
-          <img
-            src={mascotFull}
-            alt={mascotAlt}
-            className="pointer-events-none absolute -bottom-28 -right-16 hidden w-64 select-none opacity-95 lg:block xl:w-72"
-          />
+          <div className="relative ml-auto mt-12 hidden w-32 lg:block xl:w-40">
+            <InteractiveMascot />
+          </div>
         </section>
 
         <section className="flex min-w-0 flex-col justify-center px-5 py-10 sm:px-8 sm:py-14 lg:px-10 lg:py-12 xl:px-14">

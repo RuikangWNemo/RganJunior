@@ -1,3 +1,4 @@
+import { scrollToSection } from '@/lib/scrollToSection';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import ProgramInvitation from '@/components/programs/ProgramInvitation';
@@ -27,10 +28,7 @@ export default function Actions() {
     setActiveProgram(programId);
     const target = window.document.getElementById(programId);
     if (target && typeof target.scrollIntoView === 'function') {
-      target.scrollIntoView({
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-        block: 'start',
-      });
+      scrollToSection(target);
     }
   }, []);
 
