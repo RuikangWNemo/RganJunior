@@ -43,7 +43,7 @@ it('scrolls to an anchor after its slow route actually mounts, and releases manu
   expect(screen.getByRole('status')).toBeVisible();
   await act(async () => resolve({ default: () => <h1 id="section">目标章节</h1> }));
   expect(screen.getByRole('heading', { name: '目标章节' })).toBeVisible();
-  expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'instant', block: 'start' });
+  expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
   expect(window.history.scrollRestoration).toBe('manual');
   unmount(); expect(window.history.scrollRestoration).toBe('auto');
 });

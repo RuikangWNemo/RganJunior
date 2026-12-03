@@ -1,0 +1,26 @@
+{
+  "tool": "Built-in image_gen",
+  "prompt": "Remove the ivory/cream background completely from the supplied orange line illustration. Preserve the existing drawing, composition, characters, objects, line shape, and orange ink color as closely as possible. All non-orange regions must be genuinely transparent alpha, INCLUDING enclosed spaces within faces, clothing, objects and speech bubbles. Keep only orange ink strokes and orange filled accents. Do not add white fills, matte, glow, shadows, checkerboard pixels, text or new objects. This is a precise background-extraction edit for a website button, not a redesign.",
+  "assets": [
+    {
+      "id": "projects",
+      "path": "/Users/hw/.codex/generated_images/01a23b20-1855-7df0-8edb-fe80d87f40ad/exec-1439d48f-9646-4ca1-884d-15c820dfdf65.png"
+    },
+    {
+      "id": "community",
+      "path": "/Users/hw/.codex/generated_images/01a23b20-1855-7df0-8edb-fe80d87f40ad/exec-2f397d46-1805-4d19-8f24-f7640303924d.png"
+    },
+    {
+      "id": "stories",
+      "path": "/Users/hw/.codex/generated_images/01a23b20-1855-7df0-8edb-fe80d87f40ad/exec-77afd6da-2349-4a3b-9a4d-8e35178fac83.png"
+    },
+    {
+      "id": "field",
+      "path": "/Users/hw/.codex/generated_images/01a23b20-1855-7df0-8edb-fe80d87f40ad/exec-f5a13b84-29db-455b-a31d-17911f7043d2.png"
+    },
+    {
+      "id": "life",
+      "path": "/Users/hw/.codex/generated_images/01a23b20-1855-7df0-8edb-fe80d87f40ad/exec-c4a8780c-58e8-417c-8b75-e38b48452645.png"
+    }
+  ]
+}

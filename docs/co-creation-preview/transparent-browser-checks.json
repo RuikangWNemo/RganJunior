@@ -1,0 +1,66 @@
+[
+  {
+    "lang": "zh",
+    "width": 1440,
+    "touch": false,
+    "allFiveDirections": true,
+    "noOverflow": true,
+    "transparentButtons": true
+  },
+  {
+    "lang": "zh",
+    "width": 768,
+    "touch": false,
+    "allFiveDirections": true,
+    "noOverflow": true,
+    "transparentButtons": true
+  },
+  {
+    "lang": "zh",
+    "width": 390,
+    "touch": true,
+    "allFiveDirections": true,
+    "noOverflow": true,
+    "transparentButtons": true
+  },
+  {
+    "lang": "zh",
+    "width": 320,
+    "touch": true,
+    "allFiveDirections": true,
+    "noOverflow": true,
+    "transparentButtons": true
+  },
+  {
+    "lang": "en",
+    "width": 1440,
+    "touch": false,
+    "allFiveDirections": true,
+    "noOverflow": true,
+    "transparentButtons": true
+  },
+  {
+    "lang": "en",
+    "width": 768,
+    "touch": false,
+    "allFiveDirections": true,
+    "noOverflow": true,
+    "transparentButtons": true
+  },
+  {
+    "lang": "en",
+    "width": 390,
+    "touch": true,
+    "allFiveDirections": true,
+    "noOverflow": true,
+    "transparentButtons": true
+  },
+  {
+    "lang": "en",
+    "width": 320,
+    "touch": true,
+    "allFiveDirections": true,
+    "noOverflow": true,
+    "transparentButtons": true
+  }
+]

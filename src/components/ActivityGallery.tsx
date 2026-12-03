@@ -35,6 +35,7 @@ export default function ActivityGallery({ photos, label, openingPairCaption, lay
   const [railWidth, setRailWidth] = useState(0);
   const tiles = filmstrip && mobile ? layoutActivityPhotos(photos.map(photo => photo.width / photo.height), railWidth) : null;
   const drag = useRef<{ id: number; x: number; scroll: number } | null>(null);
+  const suppressClick = useRef(false);
   const [dragging, setDragging] = useState(false);
   const [edges, setEdges] = useState({ start: true, end: photos.length < 2 });
 
@@ -52,14 +53,19 @@ export default function ActivityGallery({ photos, label, openingPairCaption, lay
   }, [filmstrip, photos]);
 
   function startDrag(event: PointerEvent<HTMLUListElement>) {
-    if (!filmstrip || mobile || event.pointerType !== 'mouse' || event.button !== 0 || (event.target as HTMLElement).closest('button')) return;
+    if (!filmstrip || mobile || event.pointerType !== 'mouse' || event.button !== 0) return;
     drag.current = { id: event.pointerId, x: event.clientX, scroll: event.currentTarget.scrollLeft };
-    event.currentTarget.setPointerCapture(event.pointerId);
-    setDragging(true);
+    suppressClick.current = false;
   }
 
   function moveDrag(event: PointerEvent<HTMLUListElement>) {
     if (!drag.current || drag.current.id !== event.pointerId) return;
+    if (Math.abs(event.clientX - drag.current.x) > 6) {
+      suppressClick.current = true;
+      setDragging(true);
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    if (!suppressClick.current) return;
     event.currentTarget.scrollLeft = drag.current.scroll - (event.clientX - drag.current.x);
   }
 
@@ -150,12 +156,18 @@ export default function ActivityGallery({ photos, label, openingPairCaption, lay
               const alt = pickLocalized(photo.alt, lang);
 
               if (filmstrip) return (
-                <div key={photo.src} className="activity-filmstrip__photo">
+                <button key={photo.src} type="button" className="activity-filmstrip__photo"
+                  aria-label={t(`放大照片：${alt}`, `Enlarge photo: ${alt}`)}
+                  onClick={(event) => {
+                    if (suppressClick.current && event.detail !== 0) return;
+                    opener.current = event.currentTarget;
+                    setExpanded(index);
+                  }}>
                   <img src={photo.src} width={photo.width} height={photo.height} alt={alt}
                     loading="lazy" decoding="async" draggable={false}
                     onContextMenu={photo.watermarkedPreview ? (event) => event.preventDefault() : undefined} />
 
-                </div>
+                </button>
               );
 
               return (

@@ -55,15 +55,12 @@ export default function HeroCopy({ onJoin }: HeroCopyProps) {
               <ArrowUpRight size={14} aria-hidden="true" />
             </button>
           </DialogTrigger>
-          <DialogContent className="home-hero-intro-dialog w-[calc(100%-2rem)] max-w-md rounded-3xl p-7 sm:rounded-3xl"
+          <DialogContent className="home-hero-intro-dialog rounded-3xl sm:rounded-3xl"
             overlayClassName="bg-black/35 backdrop-blur-sm" closeLabel={t('关闭介绍', 'Close introduction')}>
             <DialogTitle className="pr-8 text-lg leading-relaxed text-primary">{introTitle}</DialogTitle>
             <DialogDescription className="text-base leading-8 text-foreground/80">{introBody}</DialogDescription>
           </DialogContent>
         </Dialog>
-        <p className="home-hero-body home-hero-intro__desktop mt-5 max-w-[21.5rem] border-l pl-4 text-sm leading-7 sm:mt-7 sm:max-w-2xl sm:pl-5 sm:text-base">
-          {introBody}
-        </p>
       </div>
 
       <div

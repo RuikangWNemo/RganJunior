@@ -1,3 +1,4 @@
+import { scrollToSection } from '@/lib/scrollToSection';
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
@@ -40,12 +41,8 @@ export function useImpactChapter() {
         selectionLock.current = 0;
         syncVisibleChapter();
       }, 900);
-      document.getElementById(id)?.scrollIntoView?.({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "auto"
-          : "smooth",
-        block: "start",
-      });
+      const target = document.getElementById(id);
+      if (target) scrollToSection(target);
     },
     [syncVisibleChapter],
   );

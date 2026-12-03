@@ -1,0 +1,77 @@
+{
+  "results": [
+    {
+      "lang": "zh",
+      "width": 1440,
+      "directions": 5,
+      "noOverflow": true,
+      "imagesLoaded": true
+    },
+    {
+      "lang": "zh",
+      "width": 1024,
+      "directions": 5,
+      "noOverflow": true,
+      "imagesLoaded": true
+    },
+    {
+      "lang": "zh",
+      "width": 768,
+      "directions": 5,
+      "noOverflow": true,
+      "imagesLoaded": true
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "directions": 5,
+      "noOverflow": true,
+      "imagesLoaded": true
+    },
+    {
+      "lang": "zh",
+      "width": 320,
+      "directions": 5,
+      "noOverflow": true,
+      "imagesLoaded": true
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "directions": 5,
+      "noOverflow": true,
+      "imagesLoaded": true
+    },
+    {
+      "lang": "en",
+      "width": 1024,
+      "directions": 5,
+      "noOverflow": true,
+      "imagesLoaded": true
+    },
+    {
+      "lang": "en",
+      "width": 768,
+      "directions": 5,
+      "noOverflow": true,
+      "imagesLoaded": true
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "directions": 5,
+      "noOverflow": true,
+      "imagesLoaded": true
+    },
+    {
+      "lang": "en",
+      "width": 320,
+      "directions": 5,
+      "noOverflow": true,
+      "imagesLoaded": true
+    }
+  ],
+  "keyboard": true,
+  "resizeFromCollapsed": true,
+  "reducedMotion": true
+}

@@ -1,0 +1,24 @@
+.mascot-companion {
+  position: fixed;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  right: max(32px, env(safe-area-inset-right));
+  z-index: 40;
+  width: 64px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(24px);
+  pointer-events: none;
+  transition: opacity 400ms ease-out, transform 400ms ease-out;
+}
+.mascot-companion[data-visible='true'] {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.mascot-companion:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 6px; border-radius: 12px; }
+.mascot-companion .home-mascot-vector { --mascot-orange: hsl(20 82% 54%); display: block; width: 100%; height: auto; overflow: visible; }
+@media (min-width: 768px) { .mascot-companion { width: 80px; right: 40px; } }
+@media (prefers-reduced-motion: reduce) { .mascot-companion { transition: none; transform: none; } }

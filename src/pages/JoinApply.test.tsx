@@ -55,7 +55,7 @@ describe('JoinApply', () => {
     fireEvent.click(screen.getByRole('button', { name: '提交申请' }));
 
     await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(
+      expect(screen.getByRole('status', { name: '' })).toHaveTextContent(
         '申请已收到。我们会通过你留下的联系方式继续沟通。'
       );
     });

@@ -4,10 +4,11 @@ import { LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
 import BrandWordmark from '@/components/BrandWordmark';
+import './Navbar.css';
 import { useLanguage } from '@/contexts/LanguageContext';
-import mascotWide from '@/assets/mascot-wide.png';
+import InteractiveMascot from '@/components/mascot/InteractiveMascot';
 import { actionPrograms, type ActionProgramId } from '@/content/actionPrograms';
-import { BRAND, pickLocalized } from '@/lib/brand';
+import { pickLocalized } from '@/lib/brand';
 import { getCommunityEntryUrl } from '@/lib/communityEntry';
 import {
   ABOUT_CHAPTER_CHANGE_EVENT,
@@ -68,6 +69,7 @@ interface NavbarProps {
 }
 
 export default function Navbar({ hideLogo = false }: NavbarProps) {
+  const navRef = useRef<HTMLElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [logoVisible, setLogoVisible] = useState(!hideLogo);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -87,7 +89,6 @@ export default function Navbar({ hideLogo = false }: NavbarProps) {
   );
   const navigate = useNavigate();
   const prefersReducedMotion = useReducedMotion();
-  const mascotAlt = pickLocalized(BRAND.mascotAlt, lang);
   const communityEntryUrl = getCommunityEntryUrl();
   const mobileMenuLabel = lang === 'zh' ? '网站导航' : 'Site navigation';
   const mobileMenuTriggerLabel = menuOpen
@@ -140,14 +141,17 @@ export default function Navbar({ hideLogo = false }: NavbarProps) {
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      setScrolled(y > 24);
+      const isHome = location.pathname === '/';
+      const progress = isHome ? Math.max(0, Math.min(1, (y - 12) / 160)) : 1;
+      navRef.current?.style.setProperty('--nav-glass-progress', String(progress * progress * (3 - 2 * progress)));
+      setScrolled(y > (isHome ? 100 : 24));
       setLogoVisible(!hideLogo || y > 240);
     };
 
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, [hideLogo]);
+  }, [hideLogo, location.pathname]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -239,29 +243,23 @@ export default function Navbar({ hideLogo = false }: NavbarProps) {
 
   return (
     <nav
-      className={`fixed inset-x-0 top-0 z-50 transition-organic ${
+      ref={navRef}
+      data-home={location.pathname === '/' ? 'true' : undefined}
+      className={`site-glass-nav fixed inset-x-0 top-0 z-50 transition-organic ${
         scrolled ? 'bg-background/90 shadow-sm backdrop-blur-md' : 'bg-transparent'
       } ${isHomeHeroNavbar ? 'home-hero-navbar' : ''}`}
     >
       <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6 md:h-20 lg:px-8">
-        <Link
-          to="/"
-          aria-label={lang === 'zh' ? '返回阿柑少年首页' : "Return to R-Gan Junior home"}
-          className={`cursor-target group relative flex items-center gap-2 transition-all duration-500 ease-out ${
-            logoVisible ? 'translate-x-0 opacity-100' : 'pointer-events-none -translate-x-4 opacity-0'
-          }`}
-        >
-          <img
-            src={mascotWide}
-            alt={mascotAlt}
-            className="h-8 transition-transform duration-500 ease-out group-hover:rotate-6 group-hover:scale-110 md:h-10"
-          />
+        <div className={`relative flex items-center gap-2 transition-all duration-500 ${logoVisible ? 'translate-x-0 opacity-100' : 'pointer-events-none -translate-x-4 opacity-0'}`} {...(!logoVisible ? { inert: '' } : {})}>
+          <InteractiveMascot compact />
+          <Link to="/" aria-label={lang === 'zh' ? '返回阿柑少年首页' : 'Return to R-Gan Junior home'} className="cursor-target group">
           <BrandWordmark
             language={lang}
             aria-hidden="true"
             className="h-5 w-auto text-foreground transition-organic group-hover:text-primary md:h-6"
           />
-        </Link>
+          </Link>
+        </div>
 
         <LayoutGroup>
           <div className="hidden items-center gap-1 lg:flex">
@@ -614,10 +612,10 @@ export default function Navbar({ hideLogo = false }: NavbarProps) {
 
             <SheetPortal>
               <SheetOverlay className="bg-foreground/15 duration-200 data-[state=closed]:duration-150 motion-reduce:animate-none" />
-              <DialogPrimitive.Content className="fixed inset-y-0 right-0 z-50 flex h-dvh w-3/4 max-w-xs flex-col border-l border-primary/15 bg-popover pl-6 pr-[max(1.5rem,env(safe-area-inset-right))] pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lg outline-none ease-out data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right data-[state=open]:duration-200 data-[state=closed]:duration-150 motion-reduce:animate-none lg:hidden">
-                <div className="flex items-center justify-between gap-4 border-b border-border/80 pb-5">
+              <DialogPrimitive.Content className="site-glass-drawer fixed inset-y-0 right-0 z-50 flex h-dvh w-3/4 max-w-xs flex-col border-l border-primary/15 bg-popover pl-6 pr-[max(1.5rem,env(safe-area-inset-right))] pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lg outline-none ease-out data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right data-[state=open]:duration-200 data-[state=closed]:duration-150 motion-reduce:animate-none lg:hidden">
+                <div className="site-glass-drawer__header flex items-center justify-end gap-4">
                   <div className="min-w-0">
-                    <SheetTitle className="font-serif text-base font-medium text-foreground">
+                    <SheetTitle className="sr-only">
                       {mobileMenuLabel}
                     </SheetTitle>
                     <SheetDescription className="sr-only">
@@ -635,7 +633,7 @@ export default function Navbar({ hideLogo = false }: NavbarProps) {
                   </SheetClose>
                 </div>
 
-                <div className="flex flex-1 flex-col overflow-y-auto py-6">
+                <div className="site-glass-drawer__links flex flex-1 flex-col overflow-y-auto py-2">
                   {navItems.map((item, index) => {
                     const isActive =
                       item.path === '/programs'
@@ -777,7 +775,7 @@ export default function Navbar({ hideLogo = false }: NavbarProps) {
                     );
                   })}
 
-                  <div className="mt-6 border-t border-border/80 pt-6">
+                  <div className="mt-4 pt-2">
                     <SheetClose asChild>
                       <a
                         href={communityEntryUrl}
