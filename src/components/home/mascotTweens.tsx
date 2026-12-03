@@ -16,4 +16,3 @@ export function Move({ type, values, duration }: {
     values={values} keyTimes={TIMES} keySplines={SPLINES} calcMode="spline"
     dur={`${duration}ms`} begin="indefinite" fill="remove" additive="sum" />;
 }
-

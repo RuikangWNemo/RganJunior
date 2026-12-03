@@ -226,4 +226,3 @@
 /* Stationary scenery avoids repainting the full backdrop under glass on input. */
 .orchard-backdrop__landscape { transform: none; }
 .orchard-backdrop__paper { inset: 0; width: 100%; height: 100%; }
-
