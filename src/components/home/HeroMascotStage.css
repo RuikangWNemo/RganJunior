@@ -2,149 +2,22 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  max-width: 100%;
+  width: 100%;
+  max-width: 23.4rem;
 }
 
-.home-mascot-art {
-  position: relative;
-  --mascot-fade: 180ms;
-}
+.home-mascot-companion > a { width: 100%; }
 
-.home-mascot-original {
+.home-mascot-vector {
+  --mascot-orange: hsl(var(--home-hero-orange, 20 82% 54%));
   display: block;
-  opacity: 1;
-  transition: opacity var(--mascot-fade) ease-out;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 
-.home-mascot-frame {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--mascot-fade) ease-out;
-}
-
-.home-mascot-art:not([data-action='idle']) .home-mascot-original { opacity: 0; }
-.home-mascot-art:not([data-action='idle']) .home-mascot-frame { opacity: 1; }
-
-.home-mascot-action-motion {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  transform-origin: 50% 85%;
-}
-
-.home-mascot-sprite {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 600%;
-  height: 300%;
-  max-width: none;
-  pointer-events: none;
-}
-
-/* 逐帧动作之外只加轻微身体倾斜，让品茶有停顿，呼吸有节奏。 */
-@keyframes mascot-savour {
-  0%, 100% { transform: rotate(0); }
-  40% { transform: rotate(-1.8deg) translateY(-2px); }
-  70% { transform: rotate(1deg); }
-}
-
-@keyframes mascot-breathe {
-  0%, 100% { transform: translateY(0) scale(1); }
-  48% { transform: translateY(-5px) scale(1.015); }
-}
-
-.home-mascot-action-tea { animation: mascot-savour 3.2s ease-in-out both; }
-.home-mascot-action-aroma { animation: mascot-savour 3.6s ease-in-out both; }
-.home-mascot-action-meditate { animation: mascot-breathe 4.5s ease-in-out both; }
-
-.home-mascot-controls {
-  display: flex;
-  justify-content: center;
-  gap: 4px;
-  margin-top: 16px;
-  padding: 3px;
-  border: 1px solid hsl(var(--home-paper) / 0.24);
-  border-radius: 999px;
-  background: hsl(var(--forest) / 0.18);
-}
-
-.home-mascot-action-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 64px;
-  min-height: 44px;
-  padding: 8px 12px;
-  border-radius: 999px;
-  color: hsl(var(--home-paper));
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  transition: background-color 180ms ease-out, color 180ms ease-out, transform 180ms ease-out;
-}
-
-.home-mascot-action-button[aria-pressed='true'] {
-  background: hsl(var(--home-hero-orange));
-  color: hsl(158 72% 10%);
-}
-
-.home-mascot-action-dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.45;
-  transition: transform 180ms ease-out, opacity 180ms ease-out;
-}
-
-.home-mascot-action-button[aria-pressed='true'] .home-mascot-action-dot {
-  opacity: 1;
-  transform: scale(1.3);
-}
-
-.home-mascot-action-button:active { transform: scale(0.97); }
-.home-mascot-action-button:disabled { opacity: 0.45; cursor: wait; }
-.home-mascot-action-button:focus-visible,
-.home-mascot-retry:focus-visible {
-  outline: 2px solid hsl(var(--home-paper));
-  outline-offset: 3px;
-}
-
-.home-mascot-retry {
-  min-height: 44px;
-  color: hsl(var(--home-paper));
-  font-size: 12px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-@media (hover: hover) {
-  .home-mascot-action-button:not(:disabled):hover {
-    background: hsl(var(--home-paper) / 0.16);
-    transform: translateY(-1px);
-  }
-  .home-mascot-action-button[aria-pressed='true']:hover {
-    background: hsl(var(--home-hero-orange));
-  }
-}
-
-.home-hero-mascot-wrap[data-motion-active='false'] .hero-mascot-idle,
-.home-hero-mascot-wrap[data-motion-active='false'] .home-mascot-action-motion {
-  animation-play-state: paused;
-}
-
+/* Native SVG interpolation keeps contours sharp and avoids decoded-frame stalls.
+   Body/leaf/cup use transforms; only the two small arm paths interpolate shape. */
 @media (max-width: 640px) {
-  .home-mascot-controls { margin-top: 10px; }
-  .home-mascot-action-button { min-width: 60px; padding-inline: 10px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-mascot-action-motion { animation: none; }
-  .home-mascot-art { --mascot-fade: 120ms; }
-  .home-mascot-action-button,
-  .home-mascot-action-dot { transition-duration: 120ms; transform: none !important; }
+  .home-mascot-companion { max-width: 9.5rem; }
 }

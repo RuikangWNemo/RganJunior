@@ -2,74 +2,65 @@ import { useEffect, useRef, useState } from 'react';
 
 export const MASCOT_ACTIONS = ['tea', 'aroma', 'meditate'] as const;
 export type MascotAction = (typeof MASCOT_ACTIONS)[number];
-
-// 关键帧在举杯、品茶和放杯处稍作停顿，形成一段完整的小动作。
-const FRAME_DELAYS: Record<MascotAction, readonly number[]> = {
-  tea: [450, 350, 500, 850, 350, 700],
-  aroma: [500, 450, 650, 900, 450, 650],
-  meditate: [650, 650, 850, 950, 700, 700],
+export const MASCOT_ACTION_DURATION: Record<MascotAction, number> = {
+  tea: 7_200,
+  aroma: 8_000,
+  meditate: 9_000,
 };
+export const MASCOT_FIRST_ACTION_DELAY = 3_000;
 
-type Playback = { action: MascotAction | null; frame: number; run: number };
+type Playback = { action: MascotAction | null; run: number };
 
-export function useMascotActions({
-  active,
-  ready,
-  reducedMotion,
-}: { active: boolean; ready: boolean; reducedMotion: boolean }) {
-  const [playback, setPlayback] = useState<Playback>({ action: null, frame: 0, run: 0 });
+/** Only schedules whole gestures. SVG interpolates motion without React frame updates. */
+export function useMascotActions({ active, reducedMotion }: {
+  active: boolean;
+  reducedMotion: boolean;
+}) {
+  const [playback, setPlayback] = useState<Playback>({ action: null, run: 0 });
   const pending = useRef<{ key: string; remaining: number } | null>(null);
+  const queue = useRef<MascotAction[]>(['tea', 'aroma', 'meditate']);
   const lastAction = useRef<MascotAction | null>(null);
 
   useEffect(() => {
-    if (!ready || reducedMotion) {
+    if (reducedMotion) {
       pending.current = null;
       return;
     }
     if (!active) return;
-
-    const { action, frame, run } = playback;
-    const key = `${run}:${action ?? 'idle'}:${frame}`;
+    const { action, run } = playback;
+    const key = `${run}:${action ?? 'idle'}`;
     if (pending.current?.key !== key) {
       pending.current = {
         key,
-        remaining: action ? FRAME_DELAYS[action][frame] : 15_000 + Math.random() * 10_000,
+        remaining: action ? MASCOT_ACTION_DURATION[action]
+          : run === 0 ? MASCOT_FIRST_ACTION_DELAY : 15_000 + Math.random() * 10_000,
       };
     }
     const startedAt = performance.now();
     const remaining = pending.current.remaining;
     const timeout = window.setTimeout(() => {
       pending.current = null;
-      if (!action) {
-        const choices = MASCOT_ACTIONS.filter((choice) => choice !== lastAction.current);
-        const next = choices[Math.floor(Math.random() * choices.length)];
-        lastAction.current = next;
-        setPlayback({ action: next, frame: 0, run: run + 1 });
-      } else if (frame < 5) {
-        setPlayback({ action, frame: frame + 1, run });
-      } else {
-        setPlayback({ action: null, frame: 0, run });
+      if (action) {
+        setPlayback({ action: null, run });
+        return;
       }
+      // 每轮三种动作都会出现；轮与轮之间不连续重复同一个动作。
+      if (queue.current.length === 0) {
+        const choices = MASCOT_ACTIONS.filter((choice) => choice !== lastAction.current);
+        const first = choices[Math.floor(Math.random() * choices.length)];
+        queue.current = [first, ...MASCOT_ACTIONS.filter((choice) => choice !== first)];
+      }
+      const next = queue.current.shift()!;
+      lastAction.current = next;
+      setPlayback({ action: next, run: run + 1 });
     }, remaining);
-
-    // 切到后台或滚出首屏时保留剩余时间，回来后接着播放，不补播旧动作。
     return () => {
       window.clearTimeout(timeout);
       if (pending.current?.key === key) {
         pending.current.remaining = Math.max(0, remaining - (performance.now() - startedAt));
       }
     };
-  }, [active, ready, reducedMotion, playback]);
+  }, [active, reducedMotion, playback]);
 
-  const selectAction = (action: MascotAction) => {
-    lastAction.current = action;
-    setPlayback((current) => ({ action, frame: 0, run: current.run + 1 }));
-  };
-
-  return {
-    action: ready ? playback.action : null,
-    frame: reducedMotion ? 3 : playback.frame,
-    run: playback.run,
-    selectAction,
-  };
+  return { action: reducedMotion ? null : playback.action, run: playback.run };
 }

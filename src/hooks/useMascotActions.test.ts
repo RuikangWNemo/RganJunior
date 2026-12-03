@@ -1,109 +1,91 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useMascotActions } from './useMascotActions';
+import { MASCOT_ACTION_DURATION, useMascotActions } from './useMascotActions';
 
-describe('mascot action playback', () => {
+describe('automatic vector mascot gestures', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
     vi.spyOn(Math, 'random').mockReturnValue(0);
   });
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.restoreAllMocks();
-  });
-
-  const defaults = { active: true, ready: true, reducedMotion: false };
+  afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+  const defaults = { active: true, reducedMotion: false };
   const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 
-  it('waits at least 15 seconds, plays once, returns to idle and avoids repeating the last action', () => {
+  it('starts a first gesture automatically and leaves interpolation to the SVG timeline', () => {
     const { result } = renderHook(() => useMascotActions(defaults));
+    tick(2_999);
+    expect(result.current.action).toBeNull();
+    tick(1);
+    expect(result.current.action).toBe('tea');
+    const state = result.current;
+    tick(6_000);
+    expect(result.current).toBe(state);
+    tick(1_200);
+    expect(result.current.action).toBeNull();
+    expect(vi.getTimerCount()).toBe(1);
+  });
+
+  it('cycles all three gestures with 15–25 seconds of rest and no immediate repeat', () => {
+    const { result } = renderHook(() => useMascotActions(defaults));
+    tick(3_000);
+    expect(result.current.action).toBe('tea');
+    tick(MASCOT_ACTION_DURATION.tea);
     tick(14_999);
     expect(result.current.action).toBeNull();
     tick(1);
-    expect(result.current.action).toBe('tea');
-    for (const delay of [450, 350, 500, 850, 350]) tick(delay);
-    expect(result.current.frame).toBe(5);
-    tick(700);
-    expect(result.current.action).toBeNull();
-    tick(15_000);
     expect(result.current.action).toBe('aroma');
-  });
-
-  it('allows the idle interval to reach 25 seconds', () => {
     vi.mocked(Math.random).mockReturnValue(0.9999);
-    const { result } = renderHook(() => useMascotActions(defaults));
+    tick(MASCOT_ACTION_DURATION.aroma);
     tick(24_998);
     expect(result.current.action).toBeNull();
     tick(2);
+    expect(result.current.action).toBe('meditate');
+    tick(MASCOT_ACTION_DURATION.meditate);
+    tick(25_000);
+    expect(result.current.action).not.toBe('meditate');
     expect(result.current.action).not.toBeNull();
   });
 
-  it('interrupts an action and restarts the same action without old timers taking over', () => {
-    const { result } = renderHook(() => useMascotActions(defaults));
-    act(() => result.current.selectAction('tea'));
-    tick(450);
-    expect(result.current.frame).toBe(1);
-    act(() => result.current.selectAction('meditate'));
-    tick(350);
-    expect(result.current.action).toBe('meditate');
-    expect(result.current.frame).toBe(0);
-    tick(300);
-    expect(result.current.frame).toBe(1);
-    act(() => result.current.selectAction('meditate'));
-    expect(result.current.frame).toBe(0);
-    tick(649);
-    expect(result.current.frame).toBe(0);
-    tick(1);
-    expect(result.current.frame).toBe(1);
-  });
-
-  it('pauses both idle and action clocks while offscreen or hidden', () => {
+  it('pauses idle and gesture clocks offscreen and resumes remaining time', () => {
     const { result, rerender } = renderHook((props) => useMascotActions(props), { initialProps: defaults });
-    tick(5_000);
+    tick(1_000);
     rerender({ ...defaults, active: false });
     tick(60_000);
     expect(result.current.action).toBeNull();
     expect(vi.getTimerCount()).toBe(0);
     rerender(defaults);
-    tick(10_000);
+    tick(2_000);
     expect(result.current.action).toBe('tea');
-    tick(200);
+    tick(2_000);
     rerender({ ...defaults, active: false });
     tick(60_000);
-    expect(result.current.frame).toBe(0);
+    expect(result.current.action).toBe('tea');
     rerender(defaults);
-    tick(249);
-    expect(result.current.frame).toBe(0);
+    tick(5_199);
+    expect(result.current.action).toBe('tea');
     tick(1);
-    expect(result.current.frame).toBe(1);
-  });
-
-  it('does not autoplay with reduced motion and lets manual selection show a static pose', () => {
-    const { result } = renderHook(() => useMascotActions({ ...defaults, reducedMotion: true }));
-    tick(60_000);
     expect(result.current.action).toBeNull();
-    act(() => result.current.selectAction('aroma'));
-    expect(result.current.action).toBe('aroma');
-    expect(result.current.frame).toBe(3);
-    tick(60_000);
-    expect(result.current.action).toBe('aroma');
-    expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('retains the original when the sprite is unavailable and clears timers on unmount', () => {
-    const { result, rerender, unmount } = renderHook((props) => useMascotActions(props), {
-      initialProps: { ...defaults, ready: false },
+  it('does not autoplay with reduced motion and hides an ongoing gesture immediately', () => {
+    const { result, rerender } = renderHook((props) => useMascotActions(props), {
+      initialProps: { ...defaults, reducedMotion: true },
     });
     tick(60_000);
     expect(result.current.action).toBeNull();
     expect(vi.getTimerCount()).toBe(0);
     rerender(defaults);
-    act(() => result.current.selectAction('tea'));
+    tick(3_000);
     expect(result.current.action).toBe('tea');
-    rerender({ ...defaults, ready: false });
+    rerender({ ...defaults, reducedMotion: true });
     expect(result.current.action).toBeNull();
     expect(vi.getTimerCount()).toBe(0);
-    rerender(defaults);
+  });
+
+  it('clears its single pending timer on unmount', () => {
+    const { unmount } = renderHook(() => useMascotActions(defaults));
+    tick(3_000);
+    expect(vi.getTimerCount()).toBe(1);
     unmount();
     expect(vi.getTimerCount()).toBe(0);
   });

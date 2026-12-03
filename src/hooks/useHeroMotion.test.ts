@@ -63,4 +63,18 @@ describe('hero visibility and motion preferences', () => {
     unmount();
     expect(query.removeEventListener).toHaveBeenCalledWith('change', notify);
   });
+
+  it('does not keep scheduling animation frames after pointer motion has settled', () => {
+    const frames: FrameRequestCallback[] = [];
+    const request = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      frames.push(callback);
+      return frames.length;
+    });
+    const { result } = renderHook(() => useHeroMotion(createRef<HTMLElement>()));
+    expect(request).not.toHaveBeenCalled();
+    act(() => result.current.handlePointerLeave());
+    expect(frames).toHaveLength(1);
+    act(() => frames.shift()!(0));
+    expect(frames).toHaveLength(0);
+  });
 });

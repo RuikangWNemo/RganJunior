@@ -53,6 +53,7 @@ export function useHeroMotion(sectionRef: RefObject<HTMLElement | null>) {
   const stageRef = useRef<HTMLDivElement>(null);
   const targetPointerRef = useRef<PointerMotion>(DEFAULT_POINTER);
   const currentPointerRef = useRef<PointerMotion>(DEFAULT_POINTER);
+  const wakePointerRef = useRef<() => void>(() => {});
   const [pointer, setPointer] = useState<PointerMotion>(DEFAULT_POINTER);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
@@ -121,13 +122,20 @@ export function useHeroMotion(sectionRef: RefObject<HTMLElement | null>) {
       if (hasPointerChanged(current, next)) {
         currentPointerRef.current = next;
         setPointer(next);
+        frameId = window.requestAnimationFrame(animate);
+      } else {
+        frameId = 0;
       }
-
-      frameId = window.requestAnimationFrame(animate);
     };
 
-    frameId = window.requestAnimationFrame(animate);
-    return () => window.cancelAnimationFrame(frameId);
+    // Pointer interpolation sleeps once settled; no perpetual React render loop.
+    wakePointerRef.current = () => {
+      if (!frameId) frameId = window.requestAnimationFrame(animate);
+    };
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      wakePointerRef.current = () => {};
+    };
   }, [prefersReducedMotion, isActive]);
 
   useEffect(() => {
@@ -186,10 +194,12 @@ export function useHeroMotion(sectionRef: RefObject<HTMLElement | null>) {
       glowY: 38 + normalizedY * 8,
       active: true,
     };
+    wakePointerRef.current();
   };
 
   const resetPointer = () => {
     targetPointerRef.current = DEFAULT_POINTER;
+    wakePointerRef.current();
   };
 
   const handlePointerMove = (event: ReactMouseEvent<HTMLDivElement>) => {

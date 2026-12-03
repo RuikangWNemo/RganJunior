@@ -1,12 +1,11 @@
 import { type CSSProperties, type RefObject, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import mascotFull from '@/assets/mascot-full.png';
-import mascotSprite from '@/assets/mascot-actions/tea-sprite.webp';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useHeroMotion } from '@/hooks/useHeroMotion';
-import { MASCOT_ACTIONS, useMascotActions } from '@/hooks/useMascotActions';
+import { useMascotActions } from '@/hooks/useMascotActions';
 import { BRAND, pickLocalized } from '@/lib/brand';
 import { getCommunityEntryUrl } from '@/lib/communityEntry';
+import MascotVector from './MascotVector';
 import './HeroMascotStage.css';
 
 interface HeroMascotStageProps {
@@ -23,8 +22,6 @@ export default function HeroMascotStage({ sectionRef }: HeroMascotStageProps) {
   const mascotAlt = pickLocalized(BRAND.mascotAlt, lang);
   const [tooltipScheduledVisible, setTooltipScheduledVisible] = useState(false);
   const [tooltipInteracting, setTooltipInteracting] = useState(false);
-  const [assetState, setAssetState] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [assetAttempt, setAssetAttempt] = useState(0);
   const {
     stageRef,
     pointer,
@@ -38,15 +35,7 @@ export default function HeroMascotStage({ sectionRef }: HeroMascotStageProps) {
     handleTouchMove,
     handleTouchEnd,
   } = useHeroMotion(sectionRef);
-  const { action, frame, run, selectAction } = useMascotActions({
-    active: isActive,
-    ready: assetState === 'ready',
-    reducedMotion: prefersReducedMotion,
-  });
-  const spriteRow = action ? MASCOT_ACTIONS.indexOf(action) : 0;
-  const actionLabels = lang === 'zh'
-    ? { tea: '喝茶', aroma: '闻香', meditate: '冥想' }
-    : { tea: 'Sip tea', aroma: 'Savour', meditate: 'Breathe' };
+  const { action } = useMascotActions({ active: isActive, reducedMotion: prefersReducedMotion });
 
   useEffect(() => {
     if (!isActive) {
@@ -142,23 +131,6 @@ export default function HeroMascotStage({ sectionRef }: HeroMascotStageProps) {
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
           >
-            <svg aria-hidden="true" className="absolute size-0" focusable="false">
-              <defs>
-                <filter
-                  id="home-hero-mascot-orange-filter"
-                  x="-10%"
-                  y="-10%"
-                  width="120%"
-                  height="120%"
-                  colorInterpolationFilters="sRGB"
-                >
-                  <feColorMatrix
-                    type="matrix"
-                    values="0.86237 0.13763 0 0 0 0 0.9802 0 0.0198 0 0 0 0.9383 0.0617 0 0 0 0 1 0"
-                  />
-                </filter>
-              </defs>
-            </svg>
             <div
               aria-hidden="true"
               className="hero-mascot-halo absolute inset-[12%] -z-10 rounded-full blur-3xl"
@@ -187,66 +159,10 @@ export default function HeroMascotStage({ sectionRef }: HeroMascotStageProps) {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: prefersReducedMotion ? 0 : 0.6, ease: [0.4, 0, 0.2, 1] }}
             >
-              <div className={prefersReducedMotion ? '' : 'hero-mascot-idle'}>
-                <div className="home-hero-mascot-image home-mascot-art" data-action={action ?? 'idle'}>
-                  <img
-                    src={mascotFull}
-                    alt={mascotAlt}
-                    width={1557}
-                    height={1629}
-                    loading="eager"
-                    decoding="async"
-                    className="home-mascot-original w-full"
-                    draggable={false}
-                  />
-                  <div className="home-mascot-frame" aria-hidden="true">
-                    <div
-                      key={`${action}:${run}`}
-                      className={`home-mascot-action-motion home-mascot-action-${action ?? 'idle'}`}
-                    >
-                      <img
-                        key={assetAttempt}
-                        src={mascotSprite}
-                        alt=""
-                        width={1632}
-                        height={840}
-                        decoding="async"
-                        draggable={false}
-                        className="home-mascot-sprite"
-                        style={{ transform: `translate(${-frame * 100 / 6}%, ${-Math.max(0, spriteRow) * 100 / 3}%)` }}
-                        onLoad={() => setAssetState('ready')}
-                        onError={() => setAssetState('error')}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <MascotVector action={action} active={isActive} reducedMotion={prefersReducedMotion} label={mascotAlt} />
             </motion.div>
           </div>
         </a>
-        <div className="home-mascot-controls" role="group" aria-label={lang === 'zh' ? '橙子的小动作' : 'Orange mascot actions'}>
-          {MASCOT_ACTIONS.map((choice) => (
-            <button
-              key={choice}
-              type="button"
-              className="cursor-target home-mascot-action-button"
-              aria-pressed={action === choice}
-              disabled={assetState !== 'ready'}
-              onClick={() => selectAction(choice)}
-            >
-              <span aria-hidden="true" className="home-mascot-action-dot" />
-              {actionLabels[choice]}
-            </button>
-          ))}
-        </div>
-        {assetState === 'error' && (
-          <button type="button" className="home-mascot-retry" onClick={() => {
-            setAssetState('loading');
-            setAssetAttempt((attempt) => attempt + 1);
-          }}>
-            {lang === 'zh' ? '重新加载小动作' : 'Reload animations'}
-          </button>
-        )}
       </div>
     </div>
   );
