@@ -372,16 +372,22 @@
 /* Speech stays a small, readable bubble; content crossfades in the same cell. */
 .home-mascot-speech { background: #faf6e9f5; border: 1px solid #e8dfc7; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .home-mascot-speech::after { display: block; background: #faf6e9; border-color: #e8dfc7; width: 10px; height: 10px; }
+/* One SVG outline prevents seams and doubled alpha where the tail meets the bubble. */
 .home-hero-mascot-wrap .home-mascot-speech {
-  background: rgb(250 246 233 / 15%);
-  border-color: rgb(250 246 233 / 28%);
+  background: transparent;
+  border: 0;
   color: #faf6e9;
-  box-shadow: 0 4px 16px rgb(16 45 36 / 8%);
+  box-shadow: none;
 }
-.home-hero-mascot-wrap .home-mascot-speech::after {
-  background: rgb(250 246 233 / 15%);
-  border-color: rgb(250 246 233 / 28%);
+.home-hero-mascot-wrap .home-mascot-speech::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -10px;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/brand/mascot-speech.svg') center / 100% 100% no-repeat;
 }
+.home-hero-mascot-wrap .home-mascot-speech::after { display: none; }
 .mascot-dialogue-text { display: grid; }
 .mascot-dialogue-text > span { grid-area: 1 / 1; }
 .mascot-dialogue-text__out::before { content: attr(data-text); }

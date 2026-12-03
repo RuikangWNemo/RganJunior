@@ -8,10 +8,12 @@ import RouteViewport from './RouteViewport';
 beforeEach(() => { vi.spyOn(window, 'scrollTo').mockImplementation(() => {}); });
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 function wrap(children: React.ReactNode) { return <MemoryRouter><LanguageProvider initialLanguage="zh">{children}</LanguageProvider></MemoryRouter>; }
-it('shows readable loading status immediately and recovery controls on a slow connection', () => {
+it('shows a quiet animated loader and reveals recovery controls only on a slow connection', () => {
   vi.useFakeTimers(); render(wrap(<RouteFeedback />));
-  expect(screen.getByRole('status')).toHaveTextContent('正在加载内容');
-  expect(screen.getByRole('heading')).toBeVisible();
+  expect(screen.getByRole('status')).toHaveTextContent('正在加载');
+  expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '重新加载页面' })).not.toBeInTheDocument();
+  expect(document.querySelector('.rgan-wait__mascot')).toHaveAttribute('src', '/brand/mascot-wait.svg');
   act(() => vi.advanceTimersByTime(8000));
   expect(screen.getByRole('button', { name: '重新加载页面' })).toBeVisible();
   expect(screen.getByRole('link', { name: '返回首页' })).toHaveAttribute('href','/');
@@ -20,7 +22,7 @@ it('contains rejected lazy imports instead of unmounting the site', async () => 
   vi.spyOn(console, 'error').mockImplementation(() => {});
   const Failed = lazy(() => Promise.reject(new Error('Failed to fetch dynamically imported module')));
   render(wrap(<><nav>网站导航</nav><RouteErrorBoundary resetKey="/programs"><Suspense fallback={<RouteFeedback />}><Failed /></Suspense></RouteErrorBoundary></>));
-  expect(await screen.findByRole('alert')).toHaveTextContent('页面文件可能未下载完整');
+  expect(await screen.findByRole('alert')).toHaveTextContent('暂时没能打开');
   expect(screen.getByText('网站导航')).toBeVisible();
   expect(screen.getByRole('button', { name: '重新加载页面' })).toBeVisible();
 });
